@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#76b2e2">
-  <meta name="description" content="北海道的雪林裡住著八種球球。翻開圖鑑，挑對時段，撒下牠們喜歡的食物，看看誰會開心地扭起屁屁。">
+  <meta name="description" content="北海道的雪林裡住著八種球球。翻開圖鑑，挑對時段，撒下牠們喜歡的食物，或來 Liz 家餵灰貓吃罐罐，看牠跳肚皮舞。">
   <link rel="icon" id="favicon" href="data:,">
   <title lang="ja">Lizのシマエナガの森</title>
   <style>
@@ -314,10 +314,10 @@ h2{font-size:1.35rem;letter-spacing:.09em;margin:0}
   #home span{font-size:0;left:7%;bottom:85%}
   #doorHeart{width:15px}
 }
-#outside,#roomTitle{display:none}
+#outside,#roomTitle,#catBar{display:none}
 .indoors #logo,.indoors #home,.indoors #book{display:none}
 .indoors #hotbar{visibility:hidden;pointer-events:none}
-.indoors #field{cursor:default!important}
+
 .indoors #outside,.indoors #roomTitle{display:flex}
 .indoors #roomTitle{
   position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;
@@ -335,6 +335,37 @@ h2{font-size:1.35rem;letter-spacing:.09em;margin:0}
 }
 @media (max-width:359px){
   .indoors #outside{padding:0 9px}
+}
+
+/* Liz's two indoor tools sit on a strip of wood below the playable floor. */
+.indoors #catBar{
+  --key:clamp(54px,7.8vh,76px);--rim:clamp(6px,1.35vh,15px);
+  position:absolute;bottom:env(safe-area-inset-bottom,0px);left:50%;transform:translateX(-50%);
+  display:flex;gap:calc(3 * var(--s));padding:var(--rim) 0;align-items:center;
+  filter:drop-shadow(0 var(--s) 0 #421e36a6)
+}
+#catBar button{
+  width:min(45vw,calc(2.78 * var(--key)));height:var(--key);
+  gap:calc(.1 * var(--key));padding:0 var(--d) var(--s);
+  font-size:clamp(.875rem,min(4vw,calc(.29 * var(--key))),1.25rem);white-space:nowrap
+}
+#catBar canvas{width:min(13vw,calc(.73 * var(--key)));height:auto}
+.indoors #game #catBar [aria-pressed=true]::before{
+  background:#f36575;box-shadow:inset var(--s) var(--s) #ffb9a0,inset calc(-1 * var(--s)) calc(-1 * var(--s)) #ac374f
+}
+.indoors #game #catBar [aria-pressed=true]::after{
+  inset:calc(2.35 * var(--s));background:#ffe4d4;
+  box-shadow:inset 0 var(--s) #fff7e6,inset 0 calc(-1 * var(--s)) #ffb39f
+}
+#catBar button[aria-pressed=true] canvas{transform:translateY(-4%)}
+#catBar button:focus-visible{outline:3px solid #fff1ab}
+@media (max-height:550px) and (orientation:landscape){
+  .indoors #catBar{--key:44px;--rim:4px}
+  #catBar button{width:132px}
+}
+@media (max-width:350px){
+  #catBar button{gap:3px}
+  #catBar canvas{width:34px}
 }
 </style>
 </head>
@@ -357,6 +388,11 @@ h2{font-size:1.35rem;letter-spacing:.09em;margin:0}
       <button id="audio" class="tile icon" aria-label="音效" aria-pressed="true"><canvas data-icon="sound" aria-hidden="true"></canvas></button>
       <button id="options" class="tile icon" aria-label="森林設定" aria-haspopup="dialog" title="森林設定"><canvas data-icon="gear" aria-hidden="true"></canvas></button>
     </div>
+    <section id="catBar" aria-label="灰貓的道具">
+      <button id="tin" type="button" class="tile" aria-pressed="true" title="點地板放下貓罐罐 (1)"><canvas aria-hidden="true"></canvas>貓罐罐</button>
+      <button id="catHand" type="button" class="tile" aria-pressed="false" title="按住灰貓，抱起來再放下 (2)"><canvas aria-hidden="true"></canvas>Liz 的手手</button>
+      <span class="sr" role="status" id="catStatus" aria-live="polite"></span>
+    </section>
     <section id="hotbar" aria-label="道具欄">
       <div id="hint" aria-hidden="true"><canvas data-icon="hand"></canvas><span>點擊雪地，撒下飼料</span></div>
       <div id="message" role="status" aria-live="polite"></div>
@@ -1779,14 +1815,15 @@ const Cabin=(()=>{
     grad.addColorStop(0,color);grad.addColorStop(1,color+'00')
     c.globalAlpha=brightness;c.fillStyle=grad;c.fillRect(x-r,y-r,2*r,2*r);c.restore()
   }
-  function resize(width,height,top){
-    const vh=max(1,height-top),aspect=width/vh,wide=aspect>=1.26
+  function resize(width,height,top,bottom=0){
+    const old=layout
+    const vh=max(1,height-top-bottom),aspect=width/vh,wide=aspect>=1.26
     const w=round(wide?clamp(aspect*242,380,556):clamp(aspect*317,222,399))
     const h=round(clamp(w/aspect,209,502))
     const scale=min(width/w,vh/h)
     const fullW=round(width/scale),fullH=round(height/scale),head=round(top/scale)
-    const left=round((fullW-w)/2),y0=head+round((fullH-head-h)/2)
-    if(layout&&[w,h,head,fullW,fullH].every((v,i)=>v===layout.key[i]))return
+    const left=round((fullW-w)/2),y0=head+round((vh/scale-h)/2)
+    if(layout&&[w,h,head,fullW,fullH,y0].every((v,i)=>v===layout.key[i]))return
     const wall=wide?round(min(91,h*.343)):round(min(102,h*.27))
     const bedX=wide?round(.134*w):w>=301?55:11
     const bedW=wide?round(min(86,.178*w)):round(min(82,w*.32))
@@ -1804,24 +1841,25 @@ const Cabin=(()=>{
     const cafeX=sofaX+round((sofaW-cafeW)*.41)
     const cafeY=sofaY+round(min(23,max(8,h*.04)))
     const nap={x:round(w*(wide?.621:.567)),y:round(rugY+(.63*rugH))}
-    const aislex=round(w*(wide?.652:.567))
-    const stove={x:pot.x-23,y:pot.y+46}
     const anchors={
-      nap,stove,
-      mat:{x:aislex,y:nap.y-12},
-      hall:{x:aislex,y:round((sofaY+wall)/2)},
-      turn:{x:aislex,y:wall+36},
+      nap,stove:{x:pot.x-23,y:pot.y+46},
+      hall:{x:round(w*(wide?.65:.56)),y:round((sofaY+wall)/2)},
       window:{x:round(w*(wide?.51:.478)),y:wall+32},
-      front:{x:nap.x,y:h-14},
-      roam:{x:wide?bedX+round(bedW*.62):sofaX+round(sofaW*.69),y:h-15}
+      front:{x:round(w*.64),y:h-16},
+      roam:{x:wide?bedX+round(bedW*.62):sofaX+round(sofaW*.69),y:h-15},
+      seat:{x:sofaX+round(sofaW*.48),y:sofaY-14},
+      pillow:{x:bedX+round(bedW*.5),y:bedY+51},
+      sofaSide:{x:sofaX+sofaW+20,y:sofaY-3},
+      bedSide:{x:bedX+bedW+21,y:bedY+60}
     }
     const center=round((bedX+bedW+range)/2),windowW=round(min(53,w*.109))
     const windows=wide?[[center-windowW-32,windowW],[center+31,min(windowW,range-center-40)]]:[[bedX+5,bedW-10]]
-    layout={key:[w,h,head,fullW,fullH],w,h,wide,head,fullW,fullH,left,y0,wall,center,windows,
+    layout={key:[w,h,head,fullW,fullH,y0],w,h,wide,head,fullW,fullH,left,y0,wall,center,windows,
       bedX,bedW,bedY,bedEnd,range,pot,sofaX,sofaY,sofaW,dineW,dineX,dineY,dineH,
       rugX,rugY,rugW,rugH,cafeW,cafeX,cafeY,anchors}
     rooms.clear()
     frame=sprite(fullW,fullH,()=>{})
+    setFloor(old)
   }
 
   // A palette of warm maple and winter lilac, lit by the forest outside.
@@ -2525,7 +2563,7 @@ const Cabin=(()=>{
       if(express==='happy'){R(-1,5,3,2,nose);dot(0,6,pink)}
     })
   }
-  function icons(heart,tree,badge){
+  function icons(heart,tree,badge,tin){
     function icon(el,w,h,fn){el.width=w;el.height=h;c=el.getContext('2d');fn()}
     icon(heart,Art.heart[0].length,Art.heart.length,()=>stamp(c,0,0,Art.heart,Art.colors))
     icon(tree,23,22,()=>{
@@ -2541,6 +2579,7 @@ const Cabin=(()=>{
       R(0,19,23,2,Art.ink);R(2,19,19,1,white)
     })
     icon(badge,37,26,()=>here(18,14,()=>head()))
+    icon(tin,25,25,()=>here(12,22,()=>canArt(1)))
   }
   function tail(x,y,phase,lying=false){
     // Sweep an articulated, round-tipped tail from the hip.
@@ -2581,7 +2620,7 @@ const Cabin=(()=>{
     here(x,y-9,()=>{
       const breath=still?0:round(sin(phase*2.6))
       O(0,0,23,16,'#4c2b533f')
-      tail(11,8,phase*1.4,true)
+      tail(11,8,still?0:phase*1.4,true)
       for(let d of [-1,1]){
         limb(d*10,-2,d*21,-9+breath)
         limb(d*8,7,d*16,16)
@@ -2591,18 +2630,21 @@ const Cabin=(()=>{
         pad(d*21,-10+breath);pad(d*16,16)
       }
       here(0,-16+breath,()=>head('sleep'))
-      for(let j=0;j<2;j++){
-        let f=(phase*.43+.5*j)%1
-        const size=f>.45?2:1
-        const u=14+round(f*8),v=-24-round(f*14)
-        if(f>.92)continue
-        for(const i of [1,0]){
-          const p=i?plum:cream
-          R(u-i,v-i,5*size+i*2,size+i*2,p);R(u-i,v+size*4-i,size*5+2*i,size+i*2,p)
-          for(let a=1;a<=3;a++)R(u+(4-a)*size-i,v+a*size-i,size+2*i,size+2*i,p)
-        }
-      }
+      sleepLetters(still?1.45:phase)
     })
+  }
+  function sleepLetters(phase){
+    for(let j=0;j<2;j++){
+      let f=(phase*.43+.5*j)%1
+      const size=f>.45?2:1
+      const u=14+round(f*8),v=-24-round(f*14)
+      if(f>.92)continue
+      for(const i of [1,0]){
+        const p=i?plum:cream
+        R(u-i,v-i,5*size+i*2,size+i*2,p);R(u-i,v+size*4-i,size*5+2*i,size+i*2,p)
+        for(let a=1;a<=3;a++)R(u+(4-a)*size-i,v+a*size-i,size+2*i,size+2*i,p)
+      }
+    }
   }
   function upright(x,y,state,phase,dir,still,rear){
     const walking=state==='walk',cook=state==='soup',stretch=state==='stretch'
@@ -2675,59 +2717,472 @@ const Cabin=(()=>{
   }
 
 
-  // Using named destinations makes turning a phone safe, even halfway through a step.
-  const cat={from:'nap',to:'nap',state:'rest',duration:1.7,elapsed:0,dir:1}
-  const errands=[]
-  function routine(){
-    const pause=(name,secs)=>errands.push({state:name,duration:secs})
-    const go=(...points)=>points.forEach(to=>errands.push({state:'walk',to}))
-    go('mat','hall','turn')
-    if(Math.random()<.48&&layout.wall+32<layout.sofaY-51){
-      go('window');pause('rest',1.1);go('turn')
+  // A little salmon tin, drawn at the same resolution for the tray and floor.
+  function canArt(portion){
+    const steel='#82869e',shine='#fffde9',rim='#c8deeb'
+    // Upright lid and ring pull.
+    O(3,-15,8,5,ink);O(3,-15,7,4,rim);O(3,-15,6,3,steel)
+    O(3,-16,5,2,'#99acbf');R(0,-18,6,1,shine)
+    O(4,-17,3,2,ink);O(4,-17,2,1,shine);R(3,-17,3,1,steel)
+    O(0,-3,11,3,ink);R(-11,-12,23,10,ink)
+    O(0,-4,10,3,rim);R(-10,-12,21,10,steel)
+    R(-9,-4,16,3,rim);R(-7,-2,9,1,shine)
+    R(-10,-11,21,8,'#b32d52');R(-9,-10,17,8,'#e8415f');R(-9,-10,3,7,'#ff8a79')
+    R(7,-9,2,6,'#ce2e52')
+    O(0,-12,11,4,ink);O(0,-12,10,3,rim);O(0,-12,8,2,'#784452')
+    if(portion>0){
+      const a=round(portion*3)
+      O(-1,-12,7,1+a,'#ce5b37');O(-1,-13,6,a,'#ff9a43')
+      R(-5,-13-a,3,2,straw);R(1,-12-a,3,2,'#ffd57b')
+      if(a>1){R(-2,-14-a,3,2,'#ffbc65');dot(4,-13,'#ee6537')}
     }
-    go('stove');pause('soup',5.5+Math.random()*2.5)
-    go('turn','hall')
-    if(Math.random()<.6)pause('rest',1+Math.random())
-    go('mat','nap');pause('rest',.6)
-    pause('sleep',5.8+Math.random()*3);pause('stretch',1.15)
-    go('front','roam');pause('rest',.65+Math.random())
-    go('front','nap');pause('rest',1.5+Math.random()*1.5)
+    R(-7,-10,14,1,shine)
+    O(-1,-6,4,2,cream);R(3,-7,2,3,cream);R(5,-8,1,5,cream)
+    dot(-3,-6,ink)
+  }
+  function showCan(item,portion,still){
+    const age=t-item.start
+    const bounce=still?0:age<.21?12*(1-age/.21)**2:age<.37?2*sin((age-.21)*PI/.16):0
+    here(item.x,item.y+3,()=>{
+      O(0,0,13,3,'#67355362')
+      here(0,-bounce,()=>canArt(portion))
+      if(still||item===cans[0]&&cat.state==='eat')return
+      if(age<.48){
+        for(let s of [-1,1]){
+          const x=round((13+age*17)*s)
+          L(x,-14,x+s*3,-19,cream,2);R(x,-8,3,2,white)
+        }
+      }else if((age%2.1)<.55){
+        Art.glint(c,10,-18,2,white,'#bd6246')
+      }
+    })
+  }
+  function sit(still){
+    const lift=still?0:round(sin(3*t)),blink=t%3.25<.15
+    O(0,-2,20,5,'#803f5260')
+    here(-7,-7,()=>tail(0,0,still?0:t*3,true),-1)
+    tummy(0,-12+lift,true)
+    for(let s of [-1,1]){
+      const kick=still?0:round(1.4*s*sin(t*4))
+      limb(s*8,-6,s*10,1+kick,4);pad(s*10,2+kick)
+      limb(s*10,-15+lift,s*6,-9+lift);O(6*s,-9+lift,3,2,light)
+    }
+    here(0,-29+lift,()=>head(!still&&t%4>2.6?'happy':'look',still?0:round(sin(t*1.8)),blink))
+  }
+  function inBed(still){
+    const breath=still?0:round(sin(t*2.35))
+    O(0,-8,22,23,'#7a425441')
+    tummy(0,-7+breath,true)
+    here(0,-24+breath,()=>head('sleep'))
+    // Bring the quilt forward over the tummy, with the paws above the fold.
+    const y=-9+breath
+    soft(-24,y,49,23,plum,3);soft(-23,y+1,47,21,purple,3)
+    R(-21,y+6,43,2,violet);R(-18,y+18,38,1,'#e5bedb')
+    for(const x of [-13,0,13])stitch(x,y+13,'#ffe6c5',3)
+    soft(-24,y,49,7,bark,2);soft(-23,y+1,47,5,'#ffdfac',2);R(-21,y+1,43,2,white)
+    for(let s of [-1,1]){
+      O(s*11,y,5,4,catEdge);O(s*11,y,4,3,fur);R(s*11-2,y-1,5,2,light)
+      R(s*11-1,y+1,1,1,shade);dot(s*11+1,y+1,shade)
+    }
+    here(2,-11,()=>sleepLetters(still?1.45:cat.elapsed))
+  }
+  function munch(still){
+    const f=cat.elapsed/cat.duration,chew=(f*3)%1
+    const down=still?.4:sin(chew*PI)**2
+    const mouth=round(-29+9*down)
+    O(0,0,21,4,'#65304a55')
+    here(-10,-6,()=>tail(0,0,still?0:6*t),-1)
+    tummy(0,-11)
+    for(let s of [-1,1]){
+      limb(s*9,-10,s*14,-2,4);O(s*14,-2,3,2,light)
+    }
+    here(0,mouth,()=>head('happy',0,down>.52))
+    if(!still&&chew>.62)for(let s of [-1,1]){
+      const u=(chew-.62)/.38
+      R(s*(8+u*6),-10-11*sin(u*PI),2,2,s<0?cream:straw)
+    }
+  }
+  function bellyDance(still){
+    // The paws and shoulders counter the sideways hip motion. Bob the
+    // white belly independently so the feet can stay planted on the rug.
+    const f=cat.elapsed/cat.duration,beat=f*8*PI
+    const amount=(still?.18:1)*min(1,f*12,(1-f)*10)
+    const hips=round(7*amount*sin(beat)),lift=round(3*amount*abs(cos(beat)))
+    const sway=round(3*amount*sin(beat+.38)),shimmy=round(2*amount*sin(beat*2))
+    O(0,0,20,4,'#6635504f')
+    here(hips-9,-11,()=>tail(0,0,beat),-1)
+    for(let s of [-1,1]){
+      const high=round(3*amount*max(0,s*cos(beat)))
+      limb(hips+s*6,-10,s*10,-3-high)
+      O(s*10,-3-high,5,3,catEdge);O(s*10,-3-high,4,2,fur)
+      const px=19*s-sway,py=-27-lift+s*round(6*amount*cos(beat))
+      limb(hips+s*8,-18,px,py);pad(px,py-2)
+    }
+    tummy(hips,-15-lift,true)
+    O(hips+shimmy,-13-lift,11,8,'#e9e0df')
+    O(hips+shimmy-3,-15-lift,6,4,'#fff6ee')
+    R(hips+shimmy-1,-11-lift,3,1,'#ae889a')
+    here(-sway,-33-lift,()=>head('happy'))
+    for(const s of [-1,1]){
+      const v=(f*2+(s===1?.5:0))%1
+      const x=s*(23+round(amount*3*cos(beat))),y=-35-round(15*v)
+      if(!still&&v<.86){
+        const col=s<0?'#ff7899':'#ffdc6f'
+        O(x,y,3,2,ink);O(x,y,2,1,col);R(x+1,y-8,3,9,ink);R(x+2,y-7,1,8,col)
+        R(x+3,y-8,4,4,ink);R(x+3,y-7,3,2,col)
+      }
+      Art.glint(c,s*21,-15+shimmy,2,white,'#d78739')
+    }
+  }
+  function hanging(still){
+    const swing=still?0:cat.swing,kick=still?0:round(sin(cat.elapsed*10)*2)
+    here(-9,32,()=>tail(0,0,still?0:t*4,true),-1)
+    for(let s of [-1,1]){
+      limb(s*6,29,s*7+s*kick,41-s*kick)
+      pad(s*7+s*kick,41-s*kick)
+    }
+    tummy(0,26,true)
+    for(let s of [-1,1]){
+      const x=s*13+round(5*swing)
+      limb(s*11,20,x,30+s*kick)
+      O(x,31+s*kick,3,2,light)
+    }
+    here(0,9,()=>head('look',round(4*swing),t%2.4<.1))
+  }
+  const liftSprite=sprite(64,60,()=>{})
+  function carried(still){
+    const held=cat.state==='held'
+    const f=held?1:min(1,cat.elapsed/cat.duration)
+    const stretch=still?1:held?1.09+.045*sin(cat.elapsed*9)+.11*sin(cat.elapsed*17)*Math.exp(-3*cat.elapsed):1.1-.14*f
+    const pin=round(-45*stretch)
+    // Transform a finished sprite so its pixel edges stay crisp while it sways.
+    const ctx=c
+    c=liftSprite.getContext('2d')
+    c.clearRect(0,0,64,60)
+    here(32,8,()=>hanging(still))
+    c=ctx
+    c.save();c.translate(0,pin);if(!still)c.rotate(cat.swing*(1-(held?0:f)))
+    c.imageSmoothingEnabled=false
+    c.scale(1/Math.sqrt(stretch),stretch);c.drawImage(liftSprite,-32,-8);c.restore()
+    if(held)stamp(c,-10,pin-10,Art.grip,Art.colors)
+  }
+  // Everything below uses room pixels. Keep only the connected part of
+  // the floor, so even a tap beyond a table gives the cat a reachable goal.
+  let floorMap=[],bounds,blocks
+  const cans=[],chores=[]
+  const cat={x:0,y:0,dir:1,state:'rest',duration:2,elapsed:0,swing:0,task:null,raised:0}
+  const sq=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2
+  const perched=place=>place==='seat'||place==='pillow'
+  const side=place=>place==='seat'?'sofaSide':'bedSide'
+  const danceChance=.20
+  let held=null,afterglow=-1,notify=()=>{},reduced=false
+  function mapPoint(u,v){
+    return {x:u*layout.fullW-layout.left,y:v*layout.fullH-layout.y0}
+  }
+  function clear(x,y){
+    return x>=bounds.left&&x<=bounds.right&&y>=bounds.top&&y<=bounds.bottom&&
+      blocks.every(([l,r,a,b])=>x<l||x>r||y<a||y>b)
+  }
+  function buildMap(){
+    const {w,h,wall,wide,bedX,bedW,bedEnd,sofaX,sofaW,sofaY,cafeX,cafeY,cafeW,
+      dineX,dineY,dineH,anchors}=layout
+    bounds={left:24,right:w-23,top:wall+23,bottom:h-13}
+    blocks=[
+      [0,bedX+bedW+11,0,bedEnd+6],
+      [wide?sofaX-12:0,sofaX+sofaW+11,sofaY-43,sofaY+5],
+      [cafeX-12,cafeX+cafeW+11,cafeY-11,cafeY+43],
+      [dineX-25,w,dineY-10,dineY+dineH+30],
+      [w-48,w,wall,wide?wall+68:wall+80]
+    ]
+    if(wide){
+      blocks.push([0,54,bedEnd,h],[round(.3*w)-33,round(.3*w)+13,h-46,h-22])
+      if(w>=494)blocks.push([w-53,w,wall+34,wall+93])
+    }else{
+      blocks.push([w-52,w,h-(h>=366?108:58),h])
+      if(sofaY-bedEnd>60)blocks.push([0,bedX+34,bedEnd,bedEnd+42])
+    }
+    const grid=new Map(),key=(x,y)=>y*w+x
+    const root={...anchors.stove,links:[]}
+    floorMap=[root];grid.set(key(root.x,root.y),root)
+    for(const point of floorMap){
+      for(const [u,v] of [[-4,0],[4,0],[0,4],[0,-4],[-4,-4],[-4,4],[4,4],[4,-4]]){
+        const x=point.x+u,y=point.y+v
+        if(!clear(x,y)||u&&v&&(!clear(x,point.y)||!clear(point.x,y)))continue
+        const id=key(x,y)
+        if(!grid.has(id)){
+          const next={x,y,links:[]}
+          grid.set(id,next);floorMap.push(next)
+        }
+        point.links.push(grid.get(id))
+      }
+    }
+  }
+  function nearest(p,apart=false){
+    let best,score=Infinity
+    for(const n of floorMap){
+      const d=sq(n,p)
+      if(d>=score||apart&&cans.some(item=>sq(n,item)<23**2))continue
+      best=n;score=d
+    }
+    return best
+  }
+  function unobstructed(a,b){
+    const n=Math.ceil(Math.sqrt(sq(a,b))/2)
+    for(let k=1;k<n;k++)if(!clear(a.x+(b.x-a.x)*k/n,a.y+(b.y-a.y)*k/n))return false
+    return true
+  }
+  function route(from,end){
+    if(unobstructed(from,end))return [end]
+    const start=nearest(from),queue=[start],prev=new Map([[start,null]])
+    for(const p of queue){
+      if(p===end)break
+      for(const n of p.links)if(!prev.has(n)){prev.set(n,p);queue.push(n)}
+    }
+    const path=[]
+    for(let n=end;n;n=prev.get(n))path.push(n)
+    // Skip intermediate grid steps when there is a clear line of sight.
+    const short=[]
+    for(let i=path.length-1;i>=0;){
+      while(i>0&&unobstructed(from,path[i-1]))i--
+      from=path[i--];short.push(from)
+    }
+    return short
+  }
+  function at(p){cat.x=p.x;cat.y=p.y}
+  function change(state,duration){
+    cat.state=state;cat.elapsed=0;cat.duration=duration;cat.raised=0
+  }
+  function settle(place,seconds){
+    if(perched(place))at(layout.anchors[place])
+    if(place==='soup')cat.dir=1
+    change(place,seconds)
+    if(place==='eat')notify('nibble')
+    if(place==='pillow'||place==='seat')notify(place)
+  }
+  function leap(dest,next,duration,drop=false){
+    const a={x:cat.x,y:cat.y-cat.raised}
+    cat.arc={a,b:{x:dest.x,y:dest.y},next,duration}
+    change(drop?'drop':'jump',drop?clamp(.18+Math.sqrt(sq(a,dest))*.0018,.2,.44):.42)
+    if(!drop&&dest.x!==a.x)cat.dir=Math.sign(dest.x-a.x)
+  }
+  function walk(task){
+    cat.task=task
+    cat.rear=false
+    const dest=task.action==='eat'?cans[0]:layout.anchors[task.goal]
+    cat.route=route(cat,nearest(dest))
+    change('walk',Infinity)
+  }
+  function getDown(){
+    leap(nearest(layout.anchors[side(cat.state)]),'rest',.25)
+  }
+  function nextTask(){
+    if(perched(cat.state)){getDown();return}
+    if(cans.length){walk({action:'eat',duration:1.66});return}
+    if(!chores.length){
+      const seat={goal:'sofaSide',action:'seat',duration:4+Math.random()*2}
+      const bed={goal:'bedSide',action:'pillow',duration:6+Math.random()*3}
+      const couchFirst=Math.random()<.55
+      chores.push(couchFirst?seat:bed,
+        {goal:'stove',action:'soup',duration:5.5+Math.random()*2.5},
+        {goal:Math.random()<.5?'front':'window',action:'rest',duration:1+Math.random()},
+        couchFirst?bed:seat,
+        {goal:'roam',action:'rest',duration:1.2+Math.random()},
+        {goal:'nap',action:'sleep',duration:5.8+Math.random()*3},
+        {goal:'hall',action:'rest',duration:1.3})
+    }
+    walk(chores.shift())
+  }
+  function walkStep(dt){
+    const hungry=cat.task.action==='eat'
+    let distance=dt*(hungry?max(107,layout.w*.31):64)
+    while(cat.route.length&&distance>=0){
+      const target=cat.route[0],dx=target.x-cat.x,dy=target.y-cat.y,len=Math.hypot(dx,dy)
+      if(abs(dx)>.1)cat.dir=Math.sign(dx)
+      cat.rear=-dy>abs(dx)
+      if(len>distance){
+        cat.x+=dx*distance/len;cat.y+=dy*distance/len
+        return
+      }
+      at(target);cat.route.shift();distance-=len
+    }
+    if(cat.route.length)return
+    const {action,duration}=cat.task
+    if(perched(action))leap(layout.anchors[action],action,duration)
+    else settle(action,duration)
+  }
+  function setFloor(old){
+    buildMap()
+    if(!old){at(nearest(layout.anchors.nap));return}
+    // Reproject surviving cans first, then retarget any trip in progress.
+    const remap=p=>({x:p.x/old.w*layout.w,y:p.y/old.h*layout.h})
+    for(const item of cans.splice(0)){
+      const p=remap(item),n=nearest(p,true)||nearest(p)
+      cans.push({x:n.x,y:n.y,start:item.start})
+    }
+    if(perched(cat.state)){at(layout.anchors[cat.state]);return}
+    if(cat.state==='jump'||cat.state==='drop'){
+      const {next,duration}=cat.arc
+      at(nearest(remap(cat.arc.b)))
+      settle(next,duration)
+    }else if(cat.state==='held'){
+      held=null;at(nearest(remap(cat)));change('rest',.5)
+    }else if(cat.state==='soup')at(layout.anchors.stove)
+    else if(cat.state==='sleep')at(nearest(layout.anchors.nap))
+    else if(cat.state==='eat')at(cans[0])
+    else{
+      at(nearest(remap(cat)))
+      if(cat.state==='walk')walk(cat.task)
+    }
+  }
+  function feed(u,v){
+    if(held)return
+    const p=mapPoint(u,v)
+    if(cans.length>=8){notify('full');return}
+    const n=nearest({x:p.x,y:p.y-3},true)
+    if(!n)return
+    cans.push({x:n.x,y:n.y,start:t})
+    notify('tin')
+    if(cans.length===1&&!['dance','jump','drop','land'].includes(cat.state))nextTask()
+  }
+  function restSpot(p){
+    const {bedX,bedY,bedEnd,bedW,sofaX,sofaY,sofaW}=layout
+    if(p.x>=bedX&&p.x<=bedX+bedW&&p.y>=bedY&&p.y<=bedEnd)return 'pillow'
+    if(p.x>=sofaX&&p.x<=sofaX+sofaW&&p.y>=sofaY-51&&p.y<=sofaY)return 'seat'
+    return null
+  }
+  function bodyCenter(){
+    const h=cat.state==='eat'?14:cat.state==='sleep'?13:cat.state==='pillow'?17:22
+    return {x:cat.x,y:cat.y-cat.raised-h}
+  }
+  function hit(u,v,loose=true){
+    const p=mapPoint(u,v),b=bodyCenter()
+    const extra=loose?7:0
+    return ((p.x-b.x)/(21+extra))**2+((p.y-b.y)/(25+extra))**2<=1
+  }
+  function lift(u,v){
+    const p=mapPoint(u,v)
+    if(held||!hit(u,v))return false
+    cat.y-=cat.raised
+    change('held',Infinity);cat.swing=0
+    held={p}
+    afterglow=-1
+    notify('lift')
+    return true
+  }
+  function move(u,v){if(held)held.p=mapPoint(u,v)}
+  function letGo(){
+    if(!held)return
+    const spot=restSpot(held.p)
+    const landing=spot?layout.anchors[spot]:nearest(held.p)
+    leap(landing,spot||'land',spot?(spot==='seat'?5.4:7.2):.37,true)
+    held=null
+  }
+  function holdStep(dt){
+    const dx=clamp(held.p.x,25,layout.w-25)-cat.x
+    const dy=clamp(held.p.y-6,61,layout.h-10)-cat.y
+    const follow=1-Math.exp(-22*dt)
+    cat.x+=dx*follow;cat.y+=dy*follow
+    cat.swing+=(clamp(dx*.014,-.33,.33)+sin(t*5.8)*.045-cat.swing)*(1-Math.exp(-12*dt))
+    if(reduced)cat.swing=0
+  }
+  function finishMeal(){
+    cans.shift()
+    afterglow=t+1.05
+    // Only a completed tin gets a roll. Grabbing the cat mid-bite leaves it there.
+    if(Math.random()<danceChance){
+      change('dance',2.15);notify('dance')
+    }else{
+      change('happy',.74);notify('happy')
+    }
   }
   function step(dt){
     t+=dt
     cat.elapsed+=dt
-    while(cat.elapsed>=cat.duration){
-      cat.elapsed-=cat.duration
-      if(!errands.length)routine()
-      const next=errands.shift()
-      cat.from=cat.to;cat.to=next.to||cat.from
-      cat.state=next.state
-      const a=layout.anchors[cat.from],b=layout.anchors[cat.to]
-      cat.dir=cat.state==='soup'?1:b.x===a.x?cat.dir:Math.sign(b.x-a.x)
-      cat.duration=next.duration||max(.10,Math.hypot(a.x-b.x,a.y-b.y)/(layout.wide?60:64))
+    const state=cat.state
+    if(held){holdStep(dt);return}
+    if(state==='jump'||state==='drop'){
+      const {a,b,next,duration}=cat.arc
+      const k=min(1,cat.elapsed/cat.duration)
+      const f=state==='drop'?k*k:k*k*(3-2*k)
+      cat.x=a.x+(b.x-a.x)*f;cat.y=a.y+(b.y-a.y)*f
+      cat.raised=reduced?0:sin(PI*k)*(state==='drop'?5:18)
+      if(k===1){
+        if(state==='drop')notify('land')
+        settle(next,duration)
+      }
+      return
     }
+    if(cans.length&&state!=='dance'&&state!=='happy'&&state!=='land'&&state!=='eat'&&
+        !(state==='walk'&&cat.task.action==='eat')){
+      nextTask();return
+    }
+    if(state==='walk'){walkStep(dt);return}
+    if(cat.elapsed<cat.duration)return
+    if(state==='eat')finishMeal()
+    else if(state==='sleep')change('stretch',1)
+    else nextTask()
   }
   function draw(ctx,width,height,from,to,alpha,still){
     function room(key){
       if(!rooms.has(key))rooms.set(key,background(key))
       return rooms.get(key)
     }
+    reduced=still
     const base=room(from),other=to?room(to):null
-    const {left,y0,anchors}=layout
+    const {left,y0}=layout
     c=frame.getContext('2d')
     c.drawImage(base,0,0)
     if(other){c.globalAlpha=alpha;c.drawImage(other,0,0);c.globalAlpha=1}
-    const a=anchors[cat.from],b=anchors[cat.to],f=cat.elapsed/cat.duration
-    const x=round(a.x+(b.x-a.x)*f),y=round(a.y+(b.y-a.y)*f)
+    const {state,x,y,raised,elapsed}=cat
     here(left,y0,()=>{
       if(!still)windowSnow(layout)
-      soup(layout,cat.state==='soup',still)
-      if(cat.state==='sleep')snooze(x,y,cat.elapsed,still)
-      else upright(x,y,cat.state,cat.elapsed,cat.dir,still,b.y<a.y&&a.y-b.y>abs(a.x-b.x))
+      soup(layout,state==='soup',still)
+      const eating=state==='eat'
+      for(const item of cans){
+        if(item.y<y-4)showCan(item,1,still)
+      }
+      if(held){
+        const place=restSpot(held.p)
+        const p=place?layout.anchors[place]:nearest(held.p)
+        O(p.x,p.y,17,4,'#54273e66')
+        for(let s of [-1,1]){
+          R(p.x+17*s-1,p.y-2,2,5,white);R(p.x+14*s-1,p.y,3,1,white)
+        }
+      }else if(state==='drop'||state==='jump')O(x,y,15,3,'#6226414f')
+      here(x,y-raised,()=>{
+        if(state==='seat')sit(still)
+        else if(state==='pillow')inBed(still)
+        else if(state==='sleep')snooze(0,0,elapsed,still)
+        else if(state==='dance')bellyDance(still)
+        else if(state==='held'||state==='drop')carried(still)
+        else if(eating)munch(still)
+        else{
+          if(state==='land'&&!still){
+            const k=min(1,elapsed/cat.duration)
+            const squash=.23*cos(k*PI*3)*(1-k)**2
+            c.scale(1+squash*.58,1-squash)
+          }
+          const pose=state==='happy'||state==='jump'?'stretch':state
+          upright(0,0,pose,elapsed,cat.dir,still,state==='walk'&&cat.rear)
+        }
+        if(afterglow>t){
+          const f=afterglow-t
+          c.globalAlpha=min(1,f*4)
+          stamp(c,-7,-61-(still?0:round(12*(1-f))),Art.heart,Art.colors)
+          c.globalAlpha=1
+        }
+      })
+      for(const item of cans){
+        if(item.y>=y-4)showCan(item,eating&&item===cans[0]?1-floor(elapsed*3/cat.duration)/3:1,still)
+      }
     })
     ctx.drawImage(frame,0,0,width,height)
   }
-  return {resize,draw,step,icons}
+  function target(){
+    const b=bodyCenter()
+    return {u:(b.x+layout.left)/layout.fullW,v:(b.y+layout.y0)/layout.fullH}
+  }
+  return {resize,draw,step,icons,feed,hit,lift,move,letGo,target,onEvent:fn=>{notify=fn}}
 })()
 </script>
   <script>
@@ -2781,7 +3236,10 @@ let holding=null,reticle=null,grip=null,messageUntil=0,usedHand=false
 const cursorFine=matchMedia('(pointer:fine)').matches
 document.querySelectorAll('[data-icon]').forEach(el=>Art.paintIcon(el,el.dataset.icon))
 Art.title($('#logo')); Art.favicon()
-Cabin.icons($('#doorHeart'),$('#trees'),$('#catBadge'))
+const tin=$('#tin'),catHand=$('#catHand'),catStatus=$('#catStatus')
+let catTool=0,catPointer=null
+Cabin.icons($('#doorHeart'),$('#trees'),$('#catBadge'),tin.firstElementChild)
+Art.paintIcon(catHand.firstElementChild,HAND)
 const handImage=sprite(25,25,c=>{})
 Art.paintIcon(handImage,HAND)
 function cursorFor(source,x,y){
@@ -3487,6 +3945,7 @@ function drawMochi(b,held){
   }
 }
 function endInput(){
+  releaseCat()
   holding=null
   releaseBird()
 }
@@ -3552,19 +4011,68 @@ function drawBird(b){
     glint(ctx,x-7,high-4,1,'#fffacf')
   }
 }
+// The cabin and the meadow remember their own tools. Switching rooms
+// releases a captured paw without changing which bird food was selected.
+function cabinCursor(overCat=false){
+  field.style.cursor=catPointer!==null?'none':catTool||overCat?grabCursor:feedCursor
+  field.classList.toggle('hand',!!catTool||overCat)
+}
+function chooseCatTool(i){
+  endInput()
+  catTool=i;reticle=null
+  tin.setAttribute('aria-pressed',String(!i))
+  catHand.setAttribute('aria-pressed',String(!!i))
+  cabinCursor()
+  catStatus.textContent=i?'按住灰貓，移到想放下的地方再鬆手。':'點地板放下貓罐罐。'
+  wakeAudio();pip(490+i*90,660+i*90,.08,.037)
+}
+tin.onclick=()=>chooseCatTool(0)
+catHand.onclick=()=>chooseCatTool(1)
+Cabin.onEvent(event=>{
+  const labels={tin:'罐罐放好了！',nibble:'灰貓正在吃罐罐。',dance:'灰貓吃飽了，開始跳肚皮舞！',
+    happy:'灰貓心滿意足地吃完了。',seat:'灰貓坐上沙發。',pillow:'灰貓鑽進被窩了。',full:'先讓灰貓吃完這些罐罐吧！',
+    lift:'抱起灰貓了。',land:'放下灰貓了。'}
+  if(labels[event])catStatus.textContent=labels[event]
+  if(event==='tin'){pip(920,1370,.072,.04);pip(640,440,.083,.027,.055)}
+  if(event==='nibble')for(let i=0;i<3;i++)pip(390,185,.077,.036,.25+.55*i)
+  if(event==='lift')pip(420,1080,.17,.055)
+  if(event==='land')pip(325,159,.1,.055,0,'triangle')
+  if(event==='happy'||event==='dance')pip(570,event==='dance'?1340:870,.18,.053)
+})
+function startCat(p,id){
+  if(catPointer!==null)return
+  const u=p.x/W,v=p.y/H
+  if(catTool||id!=='key'&&Cabin.hit(u,v,false)){
+    if(Cabin.lift(u,v)){
+      catPointer=id;field.classList.add('lifting');cabinCursor()
+    }
+  }else Cabin.feed(u,v)
+}
+function releaseCat(){
+  if(catPointer===null)return
+  Cabin.letGo();catPointer=null
+  field.classList.remove('lifting')
+  cabinCursor()
+}
 function fitCabin(){
   const ui=$('.tools').getBoundingClientRect()
-  Cabin.resize(rawW,rawH,ui.bottom-field.getBoundingClientRect().top+ui.height*.21)
+  const r=field.getBoundingClientRect()
+  const bottom=rawH+r.top-$('#catBar').getBoundingClientRect().top
+  Cabin.resize(rawW,rawH,ui.bottom-r.top+ui.height*.21,bottom)
 }
 function visitCabin(enter){
   if(inside===enter||settings.open||guide.open)return
   endInput();reticle=null
   inside=enter
   document.body.classList.toggle('indoors',inside)
-  field.setAttribute('aria-label',inside?'Liz 家。灰貓會散步、躺在地毯上睡覺，也會到廚房煮湯。按 Esc 回到森林。':fieldLabel)
-  playTip.textContent=inside?'窗外的雪景會跟著森林時間變化。點左上角「回到森林」就能繼續餵球球。':snowTip
+  field.setAttribute('aria-label',inside?'Liz 家。按 1 選貓罐罐，按 2 選 Liz 的手手。用方向鍵移動，按空白鍵餵食、抱起或放下灰貓。按 Esc 回到森林。':fieldLabel)
+  playTip.textContent=inside?'選「貓罐罐」點地板，灰貓就會走來吃。每吃完一罐，有 20% 機會跳肚皮舞！選「Liz 的手手」抱起牠，試試放到沙發或床上。':snowTip
   $('#return').textContent=inside?'回到 Liz 家':'回到森林'
-  if(inside)fitCabin()
+  if(inside){fitCabin();cabinCursor()}
+  else{
+    field.style.cursor=kind===HAND?grabCursor:feedCursor
+    field.classList.toggle('hand',kind===HAND)
+  }
   updateTime(true);draw()
   ;(inside?outside:home).focus({preventScroll:true})
   wakeAudio()
@@ -3575,6 +4083,7 @@ outside.onclick=()=>visitCabin(false)
 function draw(){
   if(inside){
     Cabin.draw(ctx,W,H,skyFrom,skyTo,blend,quietMotion)
+    if(catPointer===null)drawReticle()
     return
   }
   ctx.drawImage(scene.cv,0,0)
@@ -3635,6 +4144,9 @@ function draw(){
   }
   Meadow.snowfall(ctx,scene,now,quietMotion)
   if(grip)drawMochi(grip.b,true)
+  drawReticle()
+}
+function drawReticle(){
   if(reticle){
     for(let sx of [-1,1])for(let sy of [-1,1]){
       let x=reticle.x+sx*9,y=reticle.y+sy*7
@@ -3689,11 +4201,12 @@ function point(e){
 }
 field.addEventListener('pointerdown',e=>{
   if(holding||grip||e.button!==0||settings.open||guide.open)return
-  if(inside)return
+  if(catPointer!==null)return
   e.preventDefault()
   wakeAudio();reticle=null
   const p=point(e)
   field.setPointerCapture(e.pointerId)
+  if(inside){startCat(p,e.pointerId);return}
   if(kind===HAND){
     liftBird(p,e.pointerId)
     return
@@ -3702,6 +4215,12 @@ field.addEventListener('pointerdown',e=>{
   scatter(p)
 })
 field.addEventListener('pointermove',e=>{
+  if(inside){
+    const p=point(e),u=p.x/W,v=p.y/H
+    if(catPointer===e.pointerId)Cabin.move(u,v)
+    else if(catPointer===null&&cursorFine)cabinCursor(Cabin.hit(u,v,false))
+    return
+  }
   if(grip?.id===e.pointerId){grip.p=point(e);return}
   if(holding?.id!==e.pointerId)return
   const p=point(e);holding.pos=p
@@ -3714,6 +4233,13 @@ field.addEventListener('pointermove',e=>{
 })
 for(const action of ['pointerup','pointercancel','lostpointercapture']){
   field.addEventListener(action,e=>{
+    if(catPointer===e.pointerId){
+      if(action==='pointerup'){
+        const p=point(e)
+        Cabin.move(p.x/W,p.y/H)
+      }
+      releaseCat()
+    }
     if(holding?.id===e.pointerId)holding=null
     if(grip?.id===e.pointerId){
       if(action==='pointerup'&&distance(grip.p,point(e))<110){grip.p=point(e);holdStep(.12)}
@@ -3727,7 +4253,30 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)endInput()}
 window.addEventListener('keydown',e=>{
   if(settings.open||guide.open||e.ctrlKey||e.altKey||e.metaKey)return
   if(inside){
-    if(e.key==='Escape')visitCabin(false)
+    if(e.key==='Escape'){visitCabin(false);return}
+    if(['1','2','5'].includes(e.key)){
+      chooseCatTool(e.key==='1'?0:1);field.focus({preventScroll:true});return
+    }
+    const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+    if(d){
+      e.preventDefault()
+      reticle??={x:W*.54,y:H*.62}
+      reticle.x=clamp(reticle.x+d[0]*9,10,W-10)
+      reticle.y=clamp(reticle.y+d[1]*9,10,H-10)
+      if(catPointer==='key')Cabin.move(reticle.x/W,reticle.y/H)
+      field.focus({preventScroll:true})
+    }
+    if((e.code==='Space'||e.key==='Enter')&&!e.target.closest('button')&&!e.repeat){
+      e.preventDefault();wakeAudio()
+      if(catPointer==='key'){releaseCat();reticle=null}
+      else{
+        if(catTool){
+          const {u,v}=Cabin.target()
+          reticle={x:u*W,y:v*H}
+        }
+        startCat(reticle||{x:W*.54,y:H*.62},'key')
+      }
+    }
     return
   }
   if(['1','2','3','4','5'].includes(e.key)){selectFood(+e.key-1);field.focus({preventScroll:true});return}
