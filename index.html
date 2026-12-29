@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#76b2e2">
-  <meta name="description" content="北海道的雪林裡住著八種球球。翻開圖鑑，挑對時段，撒下牠們喜歡的食物，或來 Liz 家餵灰貓吃罐罐，看牠跳肚皮舞。">
+  <meta name="description" content="北海道的雪林裡住著九種球球。翻開圖鑑，挑對時段，撒下牠們喜歡的食物，或來 Liz 家餵灰貓吃罐罐，看牠跳肚皮舞。">
   <link rel="icon" id="favicon" href="data:,">
   <title lang="ja">Lizのシマエナガの森</title>
   <style>
@@ -244,7 +244,7 @@ h2{font-size:1.35rem;letter-spacing:.09em;margin:0}
 .when canvas{width:16px}
 .when.dusk{background:#ffd3bc;color:#8a3643}
 .when.night{background:#435381;color:#fffbda}
-.entry p{font-size:.87rem;font-weight:600;line-height:1.55;color:#795a45;margin:3px 0}
+.entry p{text-wrap:balance;font-size:.87rem;font-weight:600;line-height:1.55;color:#795a45;margin:3px 0}
 .favorite{display:flex;width:max-content;gap:7px;align-items:center;font-size:.9rem}
 .favorite>span{color:#874441}
 .favorite button{gap:5px;height:34px;font-size:.9rem;border:2px solid #8e593e;background:#ffdf9f;color:#5d3936;padding:0 8px;box-shadow:inset 0 2px #fff3ce,inset 0 -3px #e9b476}
@@ -367,6 +367,88 @@ h2{font-size:1.35rem;letter-spacing:.09em;margin:0}
   #catBar button{gap:3px}
   #catBar canvas{width:34px}
 }
+
+/* The sealed letter has a real button exactly over the drawing in the room. */
+#envelope{display:none;position:absolute;background:none;translate:-50% -50%;min-width:44px;min-height:44px}
+.indoors #envelope{display:block}
+#envelope:focus-visible{outline:3px dashed #fff6af;box-shadow:0 0 0 5px #87465099}
+#envelope:hover{box-shadow:0 0 14px 4px #ffe07480;background:#ffe18812}
+#envelope:active{transform:none}
+@media(min-width:741px){.page .entry{flex:1 0 auto}}
+
+#invitation{
+  width:min(33rem,94vw);max-width:calc(100vw - 16px);max-height:94dvh;
+  --wine:#863446;--paper:#fff8e5;--gold:#dba359;--s:3px;--d:6px;
+  color:#503746;filter:drop-shadow(0 7px 0 #31183177)
+}
+#invitation::backdrop{background:#24192c87}
+#invitation[open]{animation:openMail .22s steps(5) both}
+@keyframes openMail{from{opacity:.3;translate:0 14px;scale:.96}to{opacity:1;translate:0;scale:1}}
+.stationery{
+  position:relative;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;
+  padding:1.35rem 2rem 1.8rem;clip-path:var(--cut);
+  border:4px solid #542a3c;background:var(--paper);
+  box-shadow:inset 0 0 0 3px #efaf73,inset 0 0 0 6px var(--wine),
+    inset 0 0 0 9px #ffdb9c,inset 0 0 0 12px var(--paper),inset 0 0 0 13px #dca561;
+  scrollbar-width:thin;scrollbar-color:#a74b54 var(--paper)
+}
+#closeLetter{
+  position:absolute;top:22px;right:24px;z-index:1;width:44px;height:44px;--s:2px;--d:4px;
+  background:#723346
+}
+#closeLetter::before{background:#c67868;box-shadow:inset 2px 2px #ffe8b2,inset -2px -2px #a05752}
+#closeLetter::after{background:#ffebca;box-shadow:inset 0 2px #fffaf3,inset 0 -2px #f7c080}
+#closeLetter:focus-visible{outline:3px solid #336493;background:#336493}
+#closeLetter canvas{width:44%}
+#seal{width:min(44%,11.4rem);margin:0 auto .25rem}
+.letterHead{display:flex;gap:clamp(6px,2.4vw,19px);align-items:center;justify-content:center}
+.letterHead canvas{width:min(15%,3.5rem);margin-top:-.35rem}
+.letterHead h2{
+  color:var(--wine);font-size:clamp(1.14rem,5.55vw,1.73rem);
+  white-space:nowrap;letter-spacing:.065em;line-height:1.5;
+  text-shadow:0 2px #ffd398
+}
+#letterBody{margin:.65rem .4rem .8rem;font-size:1.08rem;font-weight:600;letter-spacing:.035em;line-height:1.66}
+#letterBody p{margin:0 0 .45rem;text-wrap:balance}
+#letterBody p:first-child,.signature{color:var(--wine);font-weight:800}
+.signature{display:flex;align-items:center;justify-content:flex-end;gap:7px;font-size:.96em}
+#letterHeart{width:1.1em}
+.partyMap{margin:0;border-top:2px dashed #d99c61;padding-top:.6rem}
+.partyMap figcaption{color:#3a5264;font-size:1rem;text-align:center;letter-spacing:.035em;margin:0 auto .55rem}
+.mapArt{position:relative;border:2px solid #745263;box-shadow:0 0 0 2px #edbe7d}
+#forestMap{width:100%;height:auto}
+.mapArt span{
+  position:absolute;translate:-50% -50%;white-space:nowrap;line-height:1.1;
+  color:#293d5e;font-size:clamp(.875rem,3.6vw,1.03rem);font-weight:900;
+  -webkit-text-stroke:4px #fffef8;paint-order:stroke fill;text-shadow:0 2px #fffef8;
+}
+.mapArt .mapHome{left:21%;top:48%}
+.mapArt .mapParty{left:72%;top:91%;color:var(--wine)}
+@media(max-width:520px),(max-height:720px){
+  .stationery{padding:1.15rem 1.4rem 1.35rem}
+  #seal{width:min(48%,9.5rem);min-height:45px;object-fit:contain;margin-bottom:.35rem}
+  #letterBody{font-size:1rem;line-height:1.55;margin:.5rem .15rem;letter-spacing:.012em}
+  #letterBody p{margin-bottom:.36rem}
+  #closeLetter{top:19px;right:19px}
+  .partyMap{padding-top:.4rem}
+  .partyMap figcaption{font-size:clamp(.88rem,3.9vw,1rem);letter-spacing:0;margin-bottom:.4rem}
+}
+@media (max-height:720px) and (min-width:521px){
+  #invitation{width:min(28.5rem,92vw)}
+  .letterHead canvas{width:2.7rem}
+  .letterHead h2{font-size:1.38rem}
+}
+@media (max-width:354px){
+  #letterBody{line-height:1.42}
+  .letterHead canvas{width:13%}
+  .letterHead h2{letter-spacing:.03em}
+  .partyMap figcaption{font-size:.875rem}
+  #seal{margin-bottom:.4rem}
+}
+@media (orientation:landscape) and (max-height:550px) and (min-width:521px){
+  #invitation{width:min(28.5rem,calc(100vw - 120px))}
+  #closeLetter{right:-50px;top:2px}
+}
 </style>
 </head>
 <body>
@@ -382,6 +464,7 @@ h2{font-size:1.35rem;letter-spacing:.09em;margin:0}
     <button id="outside" type="button" class="album tile" aria-label="回到森林">
       <canvas id="trees" aria-hidden="true"></canvas>回到森林
     </button>
+    <button id="envelope" type="button" aria-label="打開球球舞會邀請卡" aria-haspopup="dialog" aria-controls="invitation"></button>
     <div id="roomTitle" aria-hidden="true"><canvas id="catBadge"></canvas>Liz 家</div>
     <div class="tools">
       <button id="clock" class="tile" aria-label="森林時間" aria-haspopup="dialog"><canvas data-icon="day" aria-hidden="true"></canvas><canvas id="digits" aria-hidden="true"></canvas></button>
@@ -426,6 +509,31 @@ h2{font-size:1.35rem;letter-spacing:.09em;margin:0}
       <p id="playTip">輕點或拖曳撒飼料。選「Liz 的手手」，按住球球就能把牠提起來。點右上角的小木屋可以去 Liz 家。</p>
       <button id="return" type="button" class="tile primary">回到森林</button>
     </div>
+  </dialog>
+  <dialog id="invitation" aria-labelledby="letterTitle" aria-describedby="letterBody mapHint">
+    <button type="button" class="tile icon" id="closeLetter" aria-label="收起邀請卡" autofocus><canvas data-icon="close" aria-hidden="true"></canvas></button>
+    <article class="stationery" tabindex="0">
+      <canvas id="seal" aria-hidden="true"></canvas>
+      <header class="letterHead">
+        <canvas id="postBird" aria-hidden="true"></canvas>
+        <h2 id="letterTitle">球球舞會邀請卡</h2>
+        <canvas id="postPal" aria-hidden="true"></canvas>
+      </header>
+      <div id="letterBody">
+        <p>親愛的 Liz，</p>
+        <p>謝謝妳總是帶著好吃的來看我們。今晚，換我們邀請妳來森林裡跳舞！</p>
+        <p>巨人球球會用腳打拍子。聽見「咚、咚」，就跟我們一起扭扭屁屁吧！</p>
+        <p class="signature">雪林裡的球球們 敬邀 <canvas id="letterHeart" aria-hidden="true"></canvas></p>
+      </div>
+      <figure class="partyMap">
+        <figcaption id="mapHint">從 Liz 家往四點鐘方向（右下方）走</figcaption>
+        <div class="mapArt">
+          <canvas id="forestMap" role="img" aria-label="雪林地圖。從左上方的 Liz 家出發，沿著點點小徑往四點鐘方向走，到掛著彩燈的松林空地參加球球舞會。"></canvas>
+          <span class="mapHome" aria-hidden="true">Liz 家</span>
+          <span class="mapParty" aria-hidden="true">球球舞會</span>
+        </div>
+      </figure>
+    </article>
   </dialog>
   <dialog id="guide" aria-labelledby="guideTitle">
     <div class="bookCover">
@@ -856,9 +964,9 @@ const Art = (() => {
     box(c,x+12,top+5,5,5,rim);box(c,x+13,top+4,3,5,gold)
     box(c,x+13,top+5,1,4,'#fff097');box(c,x+13,top+3,3,1,rim)
   }
-  // The giant sits back on its heels. Its narrow crown flows into a much
+  // Feijiu sits back on its heels. Its narrow crown flows into a much
   // wider belly. Each entry is the silhouette's half-width at one scanline.
-  const giantShape=[
+  const feijiuShape=[
      4, 7, 9,10,11,12,13,13,14,14,
     15,15,15,15,16,16,17,17,18,18,
     19,19,19,20,20,20,20,20,20,20,
@@ -868,7 +976,7 @@ const Art = (() => {
     k:'#1b1923',d:'#302c36',h:'#4e4750',b:'#7b4938',n:'#ae7154',
     t:'#cb8969',w:'#fffdfa',s:'#dce4f1',e:'#a7b7d1'
   }
-  const giantFoot=[
+  const feijiuFoot=[
     '...kk..k...',
     '.kkddkkdk..',
     'khkddkddkk.',
@@ -914,7 +1022,7 @@ const Art = (() => {
     '........kkkddddk',
     '...........kkkkk'
   ]
-  function giantBack(c,top,wag){
+  function feijiuBack(c,top,wag){
     // A black tail swings between the two striped wings.
     const root=top+17,tip=6-Math.abs(wag)*2
     for(let y=root;y<=tip;y++){
@@ -926,7 +1034,7 @@ const Art = (() => {
     stamp(c,-19,top+12,foldedWing,plush)
     stamp(c,4,top+12,foldedWing,plush,true)
   }
-  function giantBird(c,{blink,peck,squash,hop,tail,mood,look,flap,wing,rear,wag}){
+  function feijiuBird(c,{blink,peck,squash,hop,tail,mood,look,flap,wing,rear,wag}){
     const flat=Math.round(peck*10+2*squash)
     const top=-45+flat,low=-5+Math.round(peck*3)
     const open=wing===2?lifted:spread,wingY=top+(wing===2?4:13)
@@ -936,7 +1044,7 @@ const Art = (() => {
     const rows=[]
     for(let y=top;y<=low;y++){
       const j=Math.round(40*(y-top)/(low-top))
-      const radius=giantShape[j]+Math.round(Math.max(0,flat)*.24)
+      const radius=feijiuShape[j]+Math.round(Math.max(0,flat)*.24)
       const center=rear?0:-Math.round(Math.max(0,1-j/23)*(2+peck*4)+Math.round(peck*2))
       const left=center-radius,right=center+radius
       rows.push([y,left,right,j])
@@ -951,12 +1059,12 @@ const Art = (() => {
       if(j<40)box(c,left+l,y,width-l-r,1,plush.w)
       if(j>16&&j<37)box(c,right-r+1,y,1,1,'#edf1f8')
     }
-    if(rear){giantBack(c,top,wag);return}
+    if(rear){feijiuBack(c,top,wag);return}
     if(showWings)stamp(c,11,wingY,open,birdPal)
     else stamp(c,12,top+10+Math.round(tail*.5-3*peck),sideWing,plush)
     if(peck<.55){
-      stamp(c,hop?-17:-20,hop?-8:-10,giantFoot,plush)
-      stamp(c,hop?-1:-3,-8,giantFoot,plush,true)
+      stamp(c,hop?-17:-20,hop?-8:-10,feijiuFoot,plush)
+      stamp(c,hop?-1:-3,-8,feijiuFoot,plush,true)
     }else{
       oval(c,-8,-2,4,1,plush.k);oval(c,5,-2,4,1,plush.k)
     }
@@ -977,6 +1085,84 @@ const Art = (() => {
     }
     stamp(c,x-3,y-1,['..kkk..','.kdkkk.','kkkkkkk','kkkkkkk','.kkkkk.'],plush)
   }
+  // A front-facing snow giant. One artwork pixel here is 2/3 of a regular
+  // feather pixel, leaving enough resolution for the tiny beak and toes.
+  const giantRadius=[
+     6,10,13,15,16,17,18,19,20,20,21,21,22,22,22,23,
+    23,23,24,24,24,24,25,25,25,25,25,25,25,25,25,25,
+    25,25,25,24,24,24,23,22,21,20,18,16,13,9
+  ]
+  const giantWing=[
+    '.........kk.',
+    '........knk.',
+    '.......knwkk',
+    '.....kbntwkk',
+    '....kbntwwkk',
+    '...kbnntwkkk',
+    '..kbnnnwwkkk',
+    '.kbntnwwkdk.',
+    'kbntnwwkddk.',
+    'knttwwkddk..',
+    'kwwwskddk...',
+    'kskkddkk....',
+    '.kddkkk.....',
+    '..kkk.......'
+  ]
+  const smallFoot=['.kk....','..kk...','kkkdk..','.kddkk.','..kkkkk','....kkk']
+  function snowGiant(c,{blink,peck,squash,hop,tail,mood,look,flap,wing,rear,wag}){
+    const top=-48+Math.round(peck*12+squash*1.5),low=-3
+    const rows=[]
+    const lean=rear?wag:0
+    for(let y=top;y<=low;y++){
+      const j=Math.round(45*(y-top)/(low-top))
+      const r=giantRadius[j]+Math.round(Math.max(0,squash)*.5+peck)
+      const mid=lean-Math.round(peck*(6-j*.1))
+      const left=mid-r,right=mid+r
+      rows.push([y,left,right,j])
+      box(c,left-1,y,right-left+3,1,'#22283a')
+      box(c,left,y-1,right-left+1,3,'#22283a')
+    }
+    for(const [y,a,b,j] of rows){
+      const l=j>42?4:j>38?2:j>33?1:0
+      const r=j>41?5:j>34?3:j>22?2:1
+      box(c,a,y,b-a+1,1,j>43?'#adbdd6':'#d5dfed')
+      if(j<44)box(c,a+l,y,b-a-l-r+1,1,j>41?'#e3eaf2':'#fffefa')
+      if(j>10&&j<41)box(c,b-r-1,y,2,1,'#edf0f6')
+    }
+    if(rear){
+      // Two round tufts frame the swishing tail during the rump wiggle.
+      c.translate(lean,0)
+      for(const s of [-1,1]){
+        stamp(c,s<0?-23:8,top+14,foldedWing,plush,s>0)
+        oval(c,10*s,-11,10,6,'#fffefa')
+      }
+      line(c,-2,-12,wag*5-2,-30,plush.k,6)
+      line(c,0,-12,wag*5,-29,plush.w,2)
+      return
+    }
+    const fold=Math.round(tail*.5-peck*4)
+    for(const s of [-1,1]){
+      if(wing||flap){
+        const rise=wing===2||(!wing&&tail>0)
+        stamp(c,s<0?-31:11,top+(rise?6:16),rise?lifted:spread,birdPal,s<0)
+      }else{
+        stamp(c,s<0?-30:19,top+17+fold,giantWing,plush,s>0)
+      }
+      stamp(c,(s<0?-14:8)+(hop?s*2:0),hop?-10:-8,smallFoot,plush,s>0)
+    }
+    const x=-1+look-Math.round(peck*12)
+    const y=Math.round((top+12)*(1-peck)-6*peck)
+    for(const side of [-9,9]){
+      const ex=x+side
+      if(blink||mood==='sleep'||mood==='content'||peck>.6){
+        box(c,ex-1,y,3,1,plush.k)
+        for(const end of [-2,2])box(c,ex+end,y+(mood==='content'?1:-1),1,1,plush.k)
+      }else stamp(c,ex-1,y-1,['dkk','kkk','kkd'],plush)
+      if(mood==='joy'||mood==='content')box(c,ex-2,y+4,5,1,'#ffb1ad')
+    }
+    stamp(c,x-2,y,['..k..','kkkkk','.kkk.'],plush)
+  }
+
   function glasses(c,x,y,rear){
     const frame='#49374a'
     for(const i of [-1,1]){
@@ -1023,8 +1209,9 @@ const Art = (() => {
     const [bright,shadow,edge,belly]=coats[form]||['#fffefa','#d9e3f4','#aebfd9']
     c.save()
     if(dir===1)c.scale(-1,1)
-    if(form==='giant'){
-      giantBird(c,{blink,peck,squash,hop,tail,mood,look,flap,wing,rear,wag})
+    if(form==='feijiu'||form==='giant'){
+      const drawBody=form==='giant'?snowGiant:feijiuBird
+      drawBody(c,{blink,peck,squash,hop,tail,mood,look,flap,wing,rear,wag})
       c.restore()
       return
     }
@@ -1111,11 +1298,162 @@ const Art = (() => {
     if(mood==='joy')box(c,ex-1,ey+4,2,1,'#ff9e7a')
     c.restore()
   }
+  // The stationery is printed once at its own pixel resolution, so the
+  // miniature winter walk has crisp edges at every game zoom level.
+  function invitation(seal,guest,pal,signature,map){
+    function paint(canvas,w,h){
+      canvas.width=w;canvas.height=h
+      const c=canvas.getContext('2d')
+      c.imageSmoothingEnabled=false
+      return c
+    }
+    for(const [canvas,form,dir] of [[guest,'scarf',1],[pal,'hat',-1]]){
+      const c=paint(canvas,52,46)
+      c.translate(dir===1?30:21,44)
+      bird(c,{form,dir,mood:'joy'})
+    }
+    stamp(paint(signature,15,14),0,0,heart,colors)
+    const sealInk=paint(seal,104,27)
+    for(const sign of [-1,1]){
+      const c=sealInk
+      c.save();c.translate(52,0);c.scale(sign,1)
+      line(c,6,13,48,13,'#d4874b')
+      line(c,10,15,38,15,'#ecc486')
+      glint(c,48,13,3,'#c57443')
+      glint(c,39,9,1,'#b25d3e')
+      line(c,3,15,30,5,'#38575a',2)
+      for(let j=0;j<4;j++){
+        const x=11+j*5,y=12-j*2
+        line(c,x,y,x+3,y-5,'#27595a',2)
+        line(c,x,y,x+6,y+1,'#42816e',2)
+        box(c,x+1,y-3,1,2,'#78a979')
+      }
+      for(const [x,y] of [[18,13],[22,15],[23,11]]){
+        oval(c,x,y,2,2,'#9a3942');oval(c,x,y,1,1,'#ee5b5f')
+        box(c,x-1,y-1,1,1,'#fff1b2')
+      }
+      line(c,3,12,8,23,'#8a3246',4)
+      line(c,4,13,9,22,'#cd3e53',2)
+      c.restore()
+    }
+    for(const [y,r,col] of [[12,11,'#833145'],[11,10,'#ec6c57'],[11,9,'#bb3549'],[12,7,'#9d2c40'],[11,7,'#de4353']])oval(sealInk,52,y,r,r,col)
+    stamp(sealInk,47,7,['.ggg...ggg.','ggggg.ggggg','ggggggggggg','ggggggggggg','.ggggggggg.','..ggggggg..','...ggggg...','....ggg....','.....g.....'],{g:'#ffdc8d'})
+    const c=paint(map,216,106)
+    const r=(...v)=>box(c,...v),o=(...v)=>oval(c,...v),l=(...v)=>line(c,...v)
+    const snow='#fffdfa',ice='#bed6eb',fir='#254861',bough='#3b7277',dark='#503953'
+    // Snowdrifts and a frozen pond in the far corner.
+    r(0,0,216,106,'#ddebf3')
+    for(const [x,y,w,h] of [[51,33,39,21],[77,44,40,16],[107,57,36,20],[155,78,52,26]]){
+      o(x,y+2,w,h,ice);o(x,y,w,h,snow)
+    }
+    o(34,82,30,12,'#accde4');o(34,80,30,12,snow)
+    o(34,80,27,10,'#649ac0');o(34,81,27,9,'#88cfe1')
+    for(const [x,y] of [[16,78],[29,73],[38,78],[25,84],[43,81],[48,76]]){
+      r(x,y,9,1,'#e2faff');r(x-2,y+2,4,1,'#d0effb')
+    }
+    for(let i=0;i<230;i++){
+      const x=(i*7591+i*i*31)%217,y=(i*89+i*i*5)%107
+      r(x,y,i%4?1:3,1,i%3?'#fffefa':'#bcd5e542')
+    }
+    function pine(x,y,h){
+      const w=Math.round(h*.32)
+      o(x,y,w+2,2,'#abc9de')
+      r(x-1,y-9,3,9,'#744855')
+      for(let j=2;j>=0;j--){
+        const base=y-3-(2-j)*Math.round(h*.21)
+        const top=y-h+Math.round(j*h*.2)
+        for(let py=top;py<=base;py++){
+          const t=(py-top)/(base-top)
+          const a=Math.round(t*(j===2?w:j===1?w*.8:w*.63))
+          r(x-a-1,py,a*2+3,1,fir)
+          if(py<base-1)r(x-a,py,a*2+1,1,py<base-3?bough:'#25586a')
+          if(t<.72){
+            r(x-a,py,a*2+1,1,ice)
+            if(t<.59)r(x-a,py,a+Math.ceil(a*.43)+1,1,snow)
+          }
+          if(py===base-3)r(x-a,py,2,1,'#559590')
+        }
+      }
+      r(x,y-h-1,1,2,snow)
+    }
+    for(const tree of [
+      [3,19,29],[20,16,24],[30,10,22],[67,13,25],[81,17,22],[99,15,28],[115,13,20],[128,15,25],[144,11,19],[161,18,31],[180,9,18],[211,18,22],
+      [8,34,28],[19,45,25],[91,29,29],[106,26,22],[130,28,26],[144,34,30],[158,32,20],[173,37,25],[211,45,31],
+      [0,61,30],[11,64,22],[25,67,18],[108,38,21],[121,42,18],[5,84,23],[68,74,22],[81,80,24],[96,89,22],[111,102,24],
+      [127,77,33],[187,78,35],[202,66,27],[214,80,28],[196,92,24],[211,102,31],[16,105,26],[34,109,18],[49,108,23],[61,100,25],[77,107,34],[85,106,18],
+      [104,110,18],[122,108,22],[133,112,18],[181,112,19],[198,113,31]
+    ])pine(...tree)
+    // A miniature of the two-gabled log house, warm windows and wood fire.
+    o(50,39,22,3,ice)
+    r(34,27,33,12,dark);r(35,27,31,11,'#d78955')
+    r(51,27,15,11,'#a7624c')
+    r(59,10,5,10,dark);r(60,11,3,7,'#ae6753');r(58,9,7,2,snow)
+    o(62,6,2,1,'#a9c3db');o(65,3,3,1,'#bed8e8')
+    for(let i=0;i<14;i++){
+      r(42-i,14+i,17+i*2,1,dark)
+      r(43-i,14+i,15+i*2,1,i<9?snow:i<11?ice:'#884047')
+      r(42-i,14+i,1,1,dark)
+      if(i>2)r(43-i,14+i,i*2-1,1,'#e7ab6a')
+      r(42+i,14+i,2,1,dark)
+    }
+    for(const [x,y] of [[40,21],[36,30],[54,30],[61,30]]){
+      r(x-1,y-1,6,7,'#773d47');r(x,y,4,5,'#ffdc63')
+      r(x,y,4,2,'#fff0a5');r(x+2,y,1,5,'#b8654b');r(x,y+2,4,1,'#b8654b')
+    }
+    r(44,29,6,10,dark);r(45,30,4,9,'#ae5e46');r(47,34,1,1,'#ffd665')
+    r(42,39,10,1,'#976151');r(41,40,12,1,snow)
+    // From the cabin (50,27) to the dancing birds (155,87), due four
+    // o'clock. A sinuous trail bends around two snowy banks.
+    for(let i=0;i<18;i++){
+      const k=i/17
+      const x=58+k*76+Math.sin(k*2*Math.PI)*6,y=40+39*k-Math.sin(k*Math.PI*2)*5
+      o(x,y,1,1,'#b0384c')
+    }
+    o(134,79,3,3,'#b0384c');o(134,79,1,1,'#ffde81')
+    o(156,86,21,3,'#c5d8e2')
+    // Two lamps and their little string of coloured lights.
+    for(let i=0;i<=60;i++){
+      const y=52+Math.round(7*Math.sin(i*Math.PI/60))
+      r(127+i,y,1,1,'#734758')
+      if(i%6===3){
+        r(127+i,y,1,3,dark)
+        o(127+i,y+3,2,2,'#ab5e51')
+        o(127+i,y+3,1,1,['#ffe96e','#ff7886','#77ebfa'][((i-3)/6)%3])
+        r(127+i,y+2,1,1,snow)
+      }
+    }
+    for(const [x,y,dir] of [[148,86,1],[164,84,-1]]){
+      c.save();c.translate(x,y);c.scale(dir,1)
+      stamp(c,-9,-12,[
+        '.......kkkkk....','......kwwwwwk...','.....kwwwwwwwk..','....kwwwwwwwwwk.',
+        '....kbwwwkwkwkk.','...kbbwkwwwwwkwk','..kkwwkkwppwpwwk',
+        '.kkwwkkwwwwwwwwk','kwwwkkwswwwwwwsk','kkkk..ksssssssk.','.......kkkkkkk..','........k...k...'
+      ],{k:dark,b:'#a16a4b',w:snow,s:ice,p:'#ee7183'})
+      c.restore()
+    }
+    for(const [x,y] of [[140,64],[156,67],[172,62]]){
+      stamp(c,x,y,['..pp.','..ppp','..p..','ppp..','ppp..'],{p:'#983350'})
+    }
+    for(const [x,y] of [[24,29],[74,21],[59,62],[56,80],[40,82],[101,45],[118,68],[138,88],[178,84],[154,45],[190,38]])glint(c,x,y,2,'#ffdf72','#bc6f37')
+    // Compass needle: seven units east, four south (30 degrees).
+    const [x,y]=[192,20]
+    for(const [size,col] of [[15,dark],[14,'#e2a461'],[13,'#fff5d6'],[12,'#b07750'],[11,'#fff9e8']])o(x,y,size,size,col)
+    for(let i=0;i<12;i++){
+      const a=i*Math.PI/6
+      r(x+10*Math.cos(a),y+10*Math.sin(a),1,1,dark)
+    }
+    for(let i=-9;i<=9;i++){
+      const j=Math.round(i*.577),a=Math.round((1-Math.abs(i)/9)*3)
+      r(x+i,y+j-a,1,2*a+1,i>0?'#d23849':'#46718a')
+    }
+    o(x,y,2,2,dark);o(x,y,1,1,'#ffdf72')
+  }
+
   function favicon(){
     let cv=sprite(50,50,c=>{c.translate(19,42);bird(c)})
     document.getElementById('favicon').href=cv.toDataURL()
   }
-  return {ink,dark,box,line,oval,stamp,sprite,glint,colors,grip,heart,littleHeart,paintIcon,title,digits,bird,favicon}
+  return {ink,dark,box,line,oval,stamp,sprite,glint,colors,grip,heart,littleHeart,paintIcon,title,digits,bird,invitation,favicon}
 })()
 </script>
   <script>
@@ -2208,11 +2546,49 @@ const Cabin=(()=>{
       stamp(c,-3,10,['.ww.ww.','wwwwwww','wwwwwww','.wwwww.','..www..','...w...'],{w:white})
     })
   }
+  // Both the animated seal and its invisible, keyboard-focusable button follow
+  // the centre of the coffee table in either floor plan.
+  function letterSpot({cafeX,cafeY,cafeW}){
+    return {x:cafeX+floor(cafeW/2)-1,y:cafeY+12}
+  }
+  function letterBox(){
+    const {x,y}=letterSpot(layout)
+    return {x:(layout.left+x)/layout.fullW,y:(layout.y0+y)/layout.fullH,
+      width:32/layout.fullW,height:22/layout.fullH}
+  }
+  function envelope(g,still){
+    const p=letterSpot(g)
+    here(p.x,p.y,()=>{
+      soft(-14,-6,30,17,'#72364799',2)
+      soft(-14,-8,29,17,'#5c3540')
+      R(-13,-7,27,15,'#f5cb91')
+      R(-13,-7,27,13,'#ffedc8')
+      for(const side of [-1,1]){
+        L(13*side,7,2*side,-1,'#cd805e')
+        L(13*side,6,2*side,-2,'#fff6de')
+        L(12*side,6,5*side,6,brass)
+      }
+      for(let i=0;i<=9;i++){
+        const n=round(13*(1-i/10))
+        R(-n,i-7,2*n+1,2,'#ae5c49')
+        R(-n,i-7,2*n+1,1,'#fffced')
+      }
+      for(const side of [-1,1]){
+        L(side*12,-6,side*4,-1,'#f2bd6d')
+        L(side*2,2,side*4,7,'#972942',2)
+      }
+      O(0,2,5,4,'#86273c');O(0,1,5,4,'#ad2c41')
+      O(0,0,4,3,'#ed4653')
+      stamp(c,-2,-1,['.a.a.','aaaaa','.aaa.','..a..'],{a:'#fff5c4'})
+      const beat=still?0:floor(t*4)%8
+      Art.glint(c,14,-8,beat<2?3:beat<4?2:1,'#fffbd5','#e4913c')
+      Art.glint(c,-15,4,beat>3&&beat<6?2:1,'#fffecd','#e4913c')
+    })
+  }
+
   function coffee({cafeX:x,cafeY:y,cafeW:w}){
     table(x,y,w,25,13)
     cup(x+10,y+14)
-    pane(x+w-21,y+15,14,8,cream,white,cut,wood);R(x+w-17,y+18,7,1,'#b4867b')
-    R(x+w-17,y+20,5,1,'#b4867b')
     smallPlant(x+w-10,y+11)
   }
   function smallPlant(x,y){
@@ -3124,6 +3500,7 @@ const Cabin=(()=>{
     const {state,x,y,raised,elapsed}=cat
     here(left,y0,()=>{
       if(!still)windowSnow(layout)
+      envelope(layout,still)
       soup(layout,state==='soup',still)
       const eating=state==='eat'
       for(const item of cans){
@@ -3171,7 +3548,7 @@ const Cabin=(()=>{
     const b=bodyCenter()
     return {u:(b.x+layout.left)/layout.fullW,v:(b.y+layout.y0)/layout.fullH}
   }
-  return {resize,draw,step,icons,feed,hit,lift,move,letGo,target,onEvent:fn=>{notify=fn}}
+  return {resize,draw,step,icons,feed,hit,lift,move,letGo,target,letterBox,onEvent:fn=>{notify=fn}}
 })()
 </script>
   <script>
@@ -3182,6 +3559,9 @@ const $=s=>document.querySelector(s)
 const field=$('#field'),ctx=field.getContext('2d',{alpha:false})
 const {box,line,oval,glint,stamp,sprite}=Art
 const tray=$('#tray'),settings=$('#settings'),hint=$('#hint'),audioButton=$('#audio')
+const envelope=$('#envelope'),invitation=$('#invitation')
+let printed=false
+function panelOpen(){return settings.open||guide.open||invitation.open}
 const guide=$('#guide'),message=$('#message'),clock=$('#clock')
 const home=$('#home'),outside=$('#outside'),playTip=$('#playTip')
 const fieldLabel=field.getAttribute('aria-label'),snowTip=playTip.textContent
@@ -3197,8 +3577,12 @@ const forms=[
   {key:'pink',name:'櫻花球球',look:'粉紅色的羽毛，頭上別著小櫻花。',likes:2,when:'day',crest:0},
   {key:'cocoa',name:'咖啡球球',look:'咖啡色羽毛配上奶油色肚皮。',likes:1,when:'dusk',crest:0},
   {key:'grass',name:'幸運球球',look:'一身草綠，別著小小的四葉幸運草。',likes:0,when:'day',crest:0},
-  {key:'giant',name:'肥啾',look:'大白肚子，圓黑嘴，兩隻黑腳朝前。',likes:3,when:'night',crest:4,scale:1.5,detail:1.25}
+  {key:'giant',name:'巨人球球',look:'雪白球球的兩倍大，落地會震一下。',likes:0,when:'dusk',crest:0,scale:2,detail:1.5},
+  {key:'feijiu',name:'肥啾',look:'大白肚子，圓黑嘴，兩隻黑腳朝前。',likes:3,when:'night',crest:4,scale:1.5,detail:1.25}
 ]
+const giantIndex=forms.findIndex(f=>f.key==='giant'),GIANT_LIMIT=2
+const isGiant=b=>b.form===giantIndex
+let impacts=[]
 const abs=Math.abs,min=Math.min,max=Math.max,PI=Math.PI
 const clamp=(v,a,b)=>max(a,min(b,v))
 const between=(a,b)=>a+(b-a)*Math.random()
@@ -3276,7 +3660,8 @@ function buildGuide(){
     const art=sprite(66,58,c=>{
       glint(c,10,12,2,'#fffef6');glint(c,55,19,2,'#fffef6')
       oval(c,34,48,21,3,'#afcde3')
-      if(form.key==='giant')c.translate(33,50)
+      if(form.key==='giant')c.translate(33,52)
+      else if(form.key==='feijiu')c.translate(33,50)
       else c.translate(37,48)
       Art.bird(c,{form:form.key,dir:1})
     })
@@ -3400,7 +3785,7 @@ function posHome(i,form){
   const ceiling=ground+(portrait?28:25)*base
   const height=max(40,barTop-ceiling-(portrait?14:15)*base)
   const scale=base*size*(forms[form].scale||1)
-  const margin=18*scale
+  const margin=(form===giantIndex?21:18)*scale
   return {x:clamp(Math.round(W*x),margin,W-margin),y:Math.round(ceiling+height*y),dir,size:scale}
 }
 function makeBird(id,form){
@@ -3424,6 +3809,12 @@ function visitorWeights(snack,at=period){
 }
 function visitor(snack,roll=Math.random()){
   const weights=visitorWeights(snack)
+  // Keep the ratio between the other species when both giants are still
+  // on screen. Inbound, departing and hand-held birds all occupy a slot.
+  if(birds.filter(isGiant).length>=GIANT_LIMIT){
+    roll*=1-weights[giantIndex]
+    weights[giantIndex]=0
+  }
   for(let i=0;i<weights.length;i++)if((roll-=weights[i])<0)return i
   return weights.length-1
 }
@@ -3431,11 +3822,12 @@ function firstVisitors(){
   // Sample across the distribution, then shuffle the positions. No reserved
   // center bird, and fewer repeat visitors on the opening screen.
   const n=pick([5,6,7]),offset=Math.random()
-  const guests=Array.from({length:n},(_,i)=>visitor(null,(i+offset)/n))
+  const guests=Array.from({length:n},(_,i)=>(i+offset)/n)
   for(let i=0;i<n;i++){
-    const form=guests.splice(Math.floor(Math.random()*guests.length),1)[0]
+    const form=visitor(null,guests.splice(Math.floor(Math.random()*guests.length),1)[0])
     const b=makeBird(i,form)
-    if(i===2)b.sleep=between(4,8)
+    if(isGiant(b))fly(b,false)
+    else if(i===2)b.sleep=between(4,8)
     birds.push(b)
   }
 }
@@ -3480,7 +3872,41 @@ function flightStep(b){
   if(f.out){b.gone=true;return}
   b.flight=null;b.dir=b.home.dir;b.size=b.home.size
   b.bob=0;b.arrived=now;b.delay=now+.16;b.joyUntil=now+.35
+  landGiant(b)
   b.wanderAt=now+between(2,5)
+}
+// One short, damped impact per big landing, never on ordinary walking hops.
+function landGiant(b){
+  if(!isGiant(b))return
+  pip(128,42,.29,.16,0,'triangle')
+  if(quietMotion)return
+  impacts.push({x:b.x,y:b.y,s:b.size,t:now})
+  for(let i=0;i<18;i++){
+    const side=i%2?1:-1
+    effects.push({x:b.x+side*between(10,16)*b.size,y:b.y-1,t:now,
+      vx:side*between(27,80)*base,vy:between(-55,-19)*base,color:i%3?'#fffefa':'#b6ddf9'})
+  }
+}
+function tremor(){
+  let dy=0
+  for(const p of impacts){
+    const k=clamp((now-p.t)/.42,0,1)
+    dy+=Math.cos(k*PI*7)*(1-k)**2*3.6*base
+  }
+  return Math.round(clamp(dy,-4,4))
+}
+function snowBursts(){
+  for(const p of impacts){
+    const k=clamp((now-p.t)/.42,0,1),radius=p.s*(14+16*(1-(1-k)**2))
+    ctx.globalAlpha=.92*(1-k)
+    for(let i=0;i<56;i++){
+      if(i%7===0)continue
+      const a=2*PI*i/56,x=p.x+Math.cos(a)*radius,y=p.y+Math.sin(a)*radius*.22
+      box(ctx,x-1,y+1,4,1,night?'#a3bfff':'#97b8e2')
+      box(ctx,x-1,y,4,1,'#fff')
+    }
+  }
+  ctx.globalAlpha=1
 }
 function visitors(){
   for(const b of birds)if(b.flight)flightStep(b)
@@ -3528,7 +3954,7 @@ function arrange(){
   base=clamp(min(W/(portrait?211:454),(barTop-ground)/(portrait?184:153)),.69,1.15)
   // A lone giant must have room for its body and a short hop to face a crumb.
   const biggest=base*max(...(portrait?anchorsTall:anchorsWide).map(a=>a[3]))*max(...forms.map(f=>f.scale||1))
-  sideClearance=(2*16+9+2)*biggest
+  sideClearance=(2*18+9+2)*biggest
   if(!birds.length)firstVisitors()
   else{
     for(const b of birds){
@@ -3548,13 +3974,14 @@ function arrange(){
       const p=clipPoint(f.x*W/oldW,f.y*H/oldH)
       f.x=p.x;f.y=p.y;f.t=now-1;f.owner=null
     }
-    effects=[];ripples=[];flights=[];prints=[];reticle=null
+    effects=[];ripples=[];flights=[];prints=[];impacts=[];reticle=null
   }
   updateHint()
   draw()
 }
+function bodyRadius(b){return b.size*(isGiant(b)?18:16)}
 function bound(b){
-  const p=b.size*16
+  const p=bodyRadius(b)
   b.x=clamp(b.x,p,W-p)
   b.y=clamp(b.y,ground+5,H-4)
   if(b.x>barLeft-p && b.x<barRight+p)b.y=min(b.y,barTop-3)
@@ -3687,9 +4114,16 @@ function plan(){
     if(f.owner!==null||b.target)continue
     const approach=b.x>f.x?-1:1
     for(const d of [approach,-approach]){
-      let g={x:f.x-d*9*b.size,y:f.y+2*b.size,face:d,size:b.size}
+      let g={x:f.x-d*9*b.size,y:f.y+2*b.size,face:d,size:b.size,form:b.form}
+      // A giant feeding beside the toolbar needs to stand slightly farther
+      // out. Keep the feet beside the food instead of snapping up over the bar.
+      if(f.y>barTop-7){
+        const pad=bodyRadius(b)
+        if(f.x<barLeft)g.x=min(g.x,barLeft-pad)
+        if(f.x>barRight)g.x=max(g.x,barRight+pad)
+      }
       bound(g)
-      if((f.x-g.x)*d<2*b.size || abs(g.x-f.x)>15*b.size || abs(g.y-f.y)>7*b.size)continue
+      if((f.x-g.x)*d<2*b.size || abs(g.x-f.x)>(isGiant(b)?18:15)*b.size || abs(g.y-f.y)>7*b.size)continue
       if(booked.some(p=>Math.hypot((p.x-g.x)*.86,p.y-g.y)<22.5*(p.size+b.size)/2))continue
       f.owner=b.id
       b.target=f;b.goal=g;booked.push(g)
@@ -3906,8 +4340,10 @@ function dropStep(b){
   }else{
     const k=(t-d.span)/.38
     if(!d.landed){
-      d.landed=true;pip(330,170,.11,.074,0,'triangle')
-      if(!quietMotion)for(let i=0;i<8;i++)effects.push({x:b.x,y:b.y,t:now,vx:between(-55,55),vy:between(-28,-14),color:'#fff'})
+      d.landed=true
+      if(isGiant(b))landGiant(b)
+      else pip(330,170,.11,.074,0,'triangle')
+      if(!quietMotion&&!isGiant(b))for(let i=0;i<8;i++)effects.push({x:b.x,y:b.y,t:now,vx:between(-55,55),vy:between(-28,-14),color:'#fff'})
     }
     b.bob=quietMotion?0:max(0,Math.sin(k*PI))*min(d.height*.24,8*b.size)
     d.tilt=0;d.stretch=1-.26*Math.cos(k*3*PI)*max(0,1-k)**2
@@ -4043,19 +4479,36 @@ function releaseCat(){
   field.classList.remove('lifting')
   cabinCursor()
 }
+function readLetter(){
+  if(!inside||panelOpen()||catPointer!==null)return
+  endInput();reticle=null
+  if(!printed){
+    Art.invitation($('#seal'),$('#postBird'),$('#postPal'),$('#letterHeart'),$('#forestMap'))
+    printed=true
+  }
+  invitation.showModal()
+  $('.stationery').scrollTop=0
+  wakeAudio();pip(790,1190,.12,.04)
+}
+envelope.onclick=readLetter
+$('#closeLetter').onclick=()=>invitation.close()
 function fitCabin(){
   const ui=$('.tools').getBoundingClientRect()
   const r=field.getBoundingClientRect()
   const bottom=rawH+r.top-$('#catBar').getBoundingClientRect().top
   Cabin.resize(rawW,rawH,ui.bottom-r.top+ui.height*.21,bottom)
+  const box=Cabin.letterBox()
+  Object.assign(envelope.style,{
+    left:box.x*100+'%',top:box.y*100+'%',width:box.width*100+'%',height:box.height*100+'%'
+  })
 }
 function visitCabin(enter){
-  if(inside===enter||settings.open||guide.open)return
+  if(inside===enter||panelOpen())return
   endInput();reticle=null
   inside=enter
   document.body.classList.toggle('indoors',inside)
-  field.setAttribute('aria-label',inside?'Liz 家。按 1 選貓罐罐，按 2 選 Liz 的手手。用方向鍵移動，按空白鍵餵食、抱起或放下灰貓。按 Esc 回到森林。':fieldLabel)
-  playTip.textContent=inside?'選「貓罐罐」點地板，灰貓就會走來吃。每吃完一罐，有 20% 機會跳肚皮舞！選「Liz 的手手」抱起牠，試試放到沙發、床上或餐桌的筆電前。':snowTip
+  field.setAttribute('aria-label',inside?'Liz 家。點茶几上的信封讀邀請卡。按 1 選貓罐罐，按 2 選 Liz 的手手。用方向鍵移動，按空白鍵餵食、抱起或放下灰貓。按 Esc 回到森林。':fieldLabel)
+  playTip.textContent=inside?'選「貓罐罐」點地板，灰貓就會走來吃。每吃完一罐，有 20% 機會跳肚皮舞！選「Liz 的手手」抱起牠，試試放到沙發、床上或餐桌的筆電前。點茶几上的信封，讀讀球球們的邀請卡。':snowTip
   $('#return').textContent=inside?'回到 Liz 家':'回到森林'
   if(inside){fitCabin();cabinCursor()}
   else{
@@ -4074,6 +4527,12 @@ function draw(){
     Cabin.draw(ctx,W,H,skyFrom,skyTo,blend,quietMotion)
     if(catPointer===null)drawReticle()
     return
+  }
+  const dy=tremor()
+  if(dy){
+    // Keep a painted strip underneath the shaking canvas. The HUD stays still.
+    ctx.drawImage(scene.cv,0,0)
+    ctx.save();ctx.translate(0,dy)
   }
   ctx.drawImage(scene.cv,0,0)
   if(secondScene){
@@ -4112,6 +4571,7 @@ function draw(){
     oval(ctx,b.x,b.y,12*b.size,2.7*b.size,night?'#090e2a':'#274782')
     ctx.globalAlpha=1
   }
+  if(impacts.length)snowBursts()
   const flying=[]
   for(const f of food){
     if(now-f.t<f.span*.87)flying.push(f)
@@ -4132,6 +4592,7 @@ function draw(){
     else glint(ctx,x,y-3,t<.93?2:1,'#fff6a5')
   }
   Meadow.snowfall(ctx,scene,now,quietMotion)
+  if(dy)ctx.restore()
   if(grip)drawMochi(grip.b,true)
   drawReticle()
 }
@@ -4150,7 +4611,7 @@ function frame(time){
   previous=time
   if(!document.hidden){
     const timeChanged=updateTime()
-    if(settings.open||guide.open){
+    if(panelOpen()){
       if(timeChanged)draw()
     }else if(inside){
       // The cat follows a timed path, so low frame rates needn't slow her down.
@@ -4175,6 +4636,7 @@ function frame(time){
         else updateBird(b)
       }
       separate()
+      impacts=impacts.filter(p=>now-p.t<.42)
       prints=prints.filter(p=>now-p.t<3.4)
       effects=effects.filter(p=>now-p.t<.39)
       ripples=ripples.filter(p=>now-p.t<.46)
@@ -4189,7 +4651,7 @@ function point(e){
   return {x:clamp((e.clientX-r.left)*W/r.width,0,W),y:clamp((e.clientY-r.top)*H/r.height,0,H)}
 }
 field.addEventListener('pointerdown',e=>{
-  if(holding||grip||e.button!==0||settings.open||guide.open)return
+  if(holding||grip||e.button!==0||panelOpen())return
   if(catPointer!==null)return
   e.preventDefault()
   wakeAudio();reticle=null
@@ -4240,7 +4702,7 @@ field.addEventListener('contextmenu',e=>e.preventDefault())
 window.addEventListener('blur',endInput)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)endInput()})
 window.addEventListener('keydown',e=>{
-  if(settings.open||guide.open||e.ctrlKey||e.altKey||e.metaKey)return
+  if(panelOpen()||e.ctrlKey||e.altKey||e.metaKey)return
   if(inside){
     if(e.key==='Escape'){visitCabin(false);return}
     if(['1','2','5'].includes(e.key)){
@@ -4259,6 +4721,12 @@ window.addEventListener('keydown',e=>{
       e.preventDefault();wakeAudio()
       if(catPointer==='key'){releaseCat();reticle=null}
       else{
+        if(reticle&&!catTool){
+          const b=Cabin.letterBox()
+          if(abs(reticle.x/W-b.x)<b.width/2&&abs(reticle.y/H-b.y)<b.height/2){
+            readLetter();return
+          }
+        }
         if(catTool){
           const {u,v}=Cabin.target()
           reticle={x:u*W,y:v*H}
@@ -4307,7 +4775,7 @@ $('#options').onclick=clock.onclick=()=>{
   endInput();wakeAudio();refreshSettings();settings.showModal()
 }
 $('#close').onclick=$('#return').onclick=()=>settings.close()
-for(const panel of [settings,guide])panel.addEventListener('click',e=>{if(e.target===panel)panel.close()})
+for(const panel of [settings,guide,invitation])panel.addEventListener('click',e=>{if(e.target===panel)panel.close()})
 $('#fullscreen').onclick=async()=>{
   try{
     if(document.fullscreenElement)await document.exitFullscreen()
