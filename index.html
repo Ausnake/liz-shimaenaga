@@ -3719,13 +3719,22 @@ const Ball=(()=>{
     a.addColorStop(0,shade);a.addColorStop(1,shade.slice(0,7)+'00')
     c.fillStyle=a;c.fillRect(x-r,y-r,2*r,2*r)
   }
+  // Reflected light on the snow is baked into the backdrop at each resize.
+  function pool(c,x,y,rx,ry,core,rim){
+    c.save()
+    c.translate(x,y);c.scale(rx,ry)
+    const g=c.createRadialGradient(0,0,0,0,0,1)
+    g.addColorStop(0,core);g.addColorStop(.52,rim);g.addColorStop(1,'#ffad6400')
+    c.fillStyle=g;c.fillRect(-1,-1,2,2)
+    c.restore()
+  }
   function band(c,y0,y1,colors){
     const a=c.createLinearGradient(0,y0,0,y1)
     colors.forEach((color,i)=>a.addColorStop(i/(colors.length-1),color))
     c.fillStyle=a;c.fillRect(0,y0,width,y1-y0+1)
   }
-  const needles=['#131d43','#183561','#21507a','#296992','#628ac6','#90b6e9','#d5e4ff']
-  const backFir=['#202a57','#2d4380','#415893','#4e6bab','#647fc2','#819bda','#9bbaeb']
+  const needles=['#1b1941','#282958','#364476','#505887','#857cba','#b3a8d8','#ffdece']
+  const backFir=['#29214b','#3f326a','#554578','#705c92','#8e75ae','#af92c4','#dcbbd0']
   // Tapered boughs with separate ridges of snow and uneven trailing tips.
   function fir(c,x,base,h,colors=needles){
     x=round(x);base=round(base);h=round(h)
@@ -3759,7 +3768,7 @@ const Ball=(()=>{
     }
   }
   function snowman(c){
-    oval(c,0,0,14,3,'#697dcc')
+    oval(c,0,0,14,3,'#936a995e')
     for(const s of [-1,1]){
       line(c,s*6,-10,s*13,-15,'#402346',2);line(c,s*11,-13,s*12,-17,'#402346')
     }
@@ -3777,18 +3786,21 @@ const Ball=(()=>{
     for(const y of [-10,-6])box(c,0,y,2,2,'#293562')
   }
   function lamp(c){
-    oval(c,0,0,10,2,'#576fbb')
-    bloom(c,0,-6,21,'#ff9560b8')
+    pool(c,0,1,35,13,'#fff3b9e8','#ffbb6091')
+    oval(c,0,0,10,2,'#9c506c7a')
+    bloom(c,0,-6,29,'#ff9037c7')
+    bloom(c,0,-6,17,'#ffbd4fbf')
     box(c,-5,-12,11,13,'#392341');box(c,-4,-11,9,11,'#aa4c4a')
     box(c,-3,-10,7,8,'#ff943c');box(c,-2,-10,5,7,'#fff991')
     box(c,-6,-13,13,2,'#4d2942');box(c,-4,-15,9,2,'#763044')
     box(c,-3,-16,7,2,'#be5772');box(c,-1,-18,3,3,'#46243b')
     box(c,-5,-13,8,1,'#f9b861');box(c,-3,-1,7,1,'#e88346')
-    bloom(c,0,-6,13,'#ffdb7677')
+    box(c,-1,-9,3,5,'#fffdec')
+    bloom(c,0,-6,13,'#ffdf7477')
   }
   function table(c,kind){
     const ink='#37213d'
-    oval(c,0,0,35,4,'#6264b878');oval(c,0,-1,30,3,'#44408480')
+    oval(c,0,0,35,4,'#91496459');oval(c,0,-1,30,3,'#76395566')
     for(const x of [-27,21]){
       box(c,x,-13,7,15,ink);box(c,x+1,-7,5,8,'#9e4c3e')
       box(c,x+1,-6,2,6,'#dd8b51');box(c,x+4,-3,1,3,'#713548')
@@ -3985,18 +3997,21 @@ const Ball=(()=>{
       }
     })
   }
-  function garland(c,x,y,u,v,dip,n){
+  function garland(c,x,y,u,v,dip,n,first){
     const wire=p=>round(y+(v-y)*p+4*dip*p*(1-p))
-    const palette=['#ffbc42','#ff6782','#58dfdf','#ffb643','#ff9867']
+    const palette=['#ffc34c','#ff9645','#ffe99a','#ffb335','#ffcf75']
     for(let j=x;j<=u;j++)box(c,j,wire((j-x)/(u-x)),1,2,'#261f44')
-    for(let i=0;i<=n;i++){
+    // Adjacent lengths of the same string share an anchor bulb.
+    for(let i=first?0:1;i<=n;i++){
       const p=i/n,a=round(x+(u-x)*p),b=wire(p)+4+i%2
       const color=palette[i%palette.length]
       box(c,a-1,wire(p),3,4,'#312043')
-      bloom(c,a,b,10,color+'99')
-      oval(c,a,b,3,3,'#63284c');oval(c,a,b,2,2,color)
-      box(c,a-1,b-1,2,2,'#fff8c7')
-      lights.push([a,b,i])
+      bloom(c,a,b,18,'#ff8d3379')
+      bloom(c,a,b,10,color+'bb')
+      oval(c,a,b,3,3,'#d56533');oval(c,a,b,2,2,color)
+      if(i%4===0)glint(c,a,b,4,'#fff5b4')
+      box(c,a-1,b-1,2,2,'#fffdec')
+      lights.push([a,b,lights.length])
     }
   }
   function landscape(c){
@@ -4004,11 +4019,11 @@ const Ball=(()=>{
     function rng(){seed=(seed*16807)%2147483647;return seed/2147483647}
     lights=[];stars=[];flakes=[]
     const w=width,h=height,u=min(w/378,h/294),horizon=round(h*.31)
-    band(c,0,horizon,['#11183f','#202e72','#5259a5','#a694ce'])
+    band(c,0,horizon,['#121236','#292259','#5b417b','#be7784'])
     for(let j=0;j<w*h/610;j++){
       const x=floor(rng()*w),y=floor(rng()*.25*h)
       if(j%7===0)stars.push([x,y,rng()*6])
-      else box(c,x,y,1,1,j%4?'#768de1':'#fff0ca')
+      else box(c,x,y,1,1,j%4?'#b596dc':'#fff0ca')
     }
     const mx=round(w*(portrait?.68:.66)),my=round(h*.153),mr=round(12.5*min(w/300,h/304))
     bloom(c,mx,my,mr*3.6,'#ffc9839c')
@@ -4023,20 +4038,25 @@ const Ball=(()=>{
     }
     for(let i=0;i<w;i++){
       const y=horizon-round(h*(.056+.02*cos(24*i/w)+.014*sin(i*.086)+.022*sin(i*.04)+.006*rng()))
-      box(c,i,y,1,horizon-y+1,'#434e97')
-      box(c,i,y,1,1+3*rng(),'#7687cf')
+      box(c,i,y,1,horizon-y+1,'#654e89')
+      box(c,i,y,1,1+3*rng(),'#9979aa')
     }
     for(let j=-5;j<w+6;j+=5)fir(c,j,horizon-1,9+rng()*h*.064,backFir)
-    band(c,horizon,h,['#88a2e4','#bacefa','#b6b9f1','#a6acf0','#8998df'])
+    band(c,horizon,h,['#9286bd','#c3b6e0','#d7bcd6','#bda2d0','#7e71ac'])
     for(let i=0;i<w;i+=3){
       let y=horizon-round(h*(.008*cos(i/19)+.013*cos(i/49)))
-      box(c,i,y,3,horizon+7-y,'#b3caf8')
-      box(c,i,y,3,2,'#ccdeff')
+      box(c,i,y,3,horizon+7-y,'#b19bc6')
+      box(c,i,y,3,2,'#ecd3ea')
+    }
+    pool(c,w*.5,h*.637,w*.555,h*.328,'#fff7d9ed','#ffd49ac0')
+    for(const side of [.25,.75]){
+      pool(c,w*side,h*.49,w*.245,h*.178,'#fff4cde6','#ffc27e85')
     }
     for(let j=0;j<w*h/295;j++){
       const x=rng()*w,y=horizon+rng()*(h-horizon)
-      box(c,x,y,1+rng()*4,1,j%2?'#eaf4ff66':'#6368bf3a')
-      if(j%8===0)box(c,x+6,y+1,2,1,'#ffeefe8c')
+      box(c,x,y,1+rng()*4,1,j%2?'#fff9e696':'#9d597a30')
+      if(j%8===0)box(c,x+6,y+1,2,1,'#fffbdcb0')
+      if(j%29===0)glint(c,x,y,2,'#fffde3')
     }
     // Dense clusters close off the gaps in the far woods. Taller front
     // trees stay outside the footpaths so every guest can be picked up.
@@ -4050,44 +4070,55 @@ const Ball=(()=>{
       const X=f=>round(w*(s===1?f:1-f))
       for(const [x,y,size] of [[.34,.309,.106],[.267,.323,.155],[.202,.332,.215],[.107,.351,.239],[.045,.393,.355],[-.02,.49,.315]]){
         const a=X(x),b=h*y+2*rng(),k=min(h,w*1.18)*size*(.94+rng()*.15)
-        oval(c,a,b,k*.35,k*.059,'#718ad3')
-        oval(c,a,b-1,k*.25,k*.039,'#5166ad')
+        oval(c,a,b,k*.35,k*.059,'#846ba2')
+        oval(c,a,b-1,k*.25,k*.039,'#66518e')
         fir(c,a,b,k,x>.28?backFir:needles)
       }
       for(let j=0;j<9;j++){
         const a=X(-.021+rng()*(portrait?.049:.076))
         const b=h*(.437+.058*j),n=min(w,h)*(.146+rng()*.109)
-        oval(c,a,b,n*.32,n*.055,'#7287cf')
+        oval(c,a,b,n*.32,n*.055,'#835f946e')
         fir(c,a,b,n,j%4===0?backFir:needles)
       }
       at(c,X(.195),h*.353,u,()=>lamp(c))
       for(const [x,y,k] of [[-.018,.71,.254],[.015,.927,.225],[.078,.997,.167],[-.034,1.06,.361],[.14,1.06,.116]]){
         const a=X(x),b=h*y,n=min(w,h)*k
-        oval(c,a,b,n*.32,n*.08,'#586fc7');fir(c,a,b,n)
+        oval(c,a,b,n*.32,n*.08,'#6d538a70');fir(c,a,b,n)
       }
       for(let j=0;j<5;j++){
         const a=X(.034+.025*j),b=h*(1.026+.04*rng()),n=min(w,h)*(.112+rng()*.097)
         fir(c,a,b,j>2?n*.65:n)
       }
+      // A few amber pin lights along the snowy branches at the forest edge.
+      for(const [x,y] of [[.02,.386],[.052,.405],[.014,.488],[.034,.567],[.011,.643],[.046,.713],[.023,.774],[.053,.825]]){
+        const a=X(x*min(w,h)/w),b=round(h*y)
+        bloom(c,a,b,11,'#ff903cb3');oval(c,a,b,2,2,'#ffac3a')
+        glint(c,a,b,1,'#fff5c9')
+        lights.push([a,b,lights.length])
+      }
       at(c,X(portrait?.091:.121),h*.916,u*1.24,()=>lamp(c))
     }
     buffet(w,h)
+    for(const {x,y,scale} of trays){
+      pool(c,x,y-5*scale,71*scale,34*scale,'#fff4caff','#ffc06ea1')
+    }
     at(c,w*.103,h*.412,u*1.14,()=>snowman(c))
     const anchors=portrait?[.05,.145,.275,.216,.50,.157,.725,.216,.95,.145]:
       [.048,.125,.253,.19,.50,.135,.747,.19,.952,.125]
     for(let i=0;i<8;i+=2){
       const [x,y,u,v]=anchors.slice(i,i+4)
-      garland(c,round(x*w),y*h,round(u*w),v*h,h*(portrait?.048:.059),max(4,round((u-x)*w/15)))
+      garland(c,round(x*w),y*h,round(u*w),v*h,h*(portrait?.048:.059),max(4,round((u-x)*w/15)),i===0)
     }
     for(let j=0;j<w*h/1190;j++)flakes.push([rng()*w,rng()*h,7+rng()*14,rng()*6])
 
-    bloom(c,w/2,treeY-treeScale*35,treeScale*91,'#ffd884b5')
+    bloom(c,w/2,treeY-treeScale*35,treeScale*94,'#ffbc61e0')
+    pool(c,w/2,treeY+treeScale*3,treeScale*89,treeScale*27,'#fffde5','#ffdf7fa8')
     at(c,w/2,treeY,treeScale,()=>christmasTree(c))
   }
   // Each bough has a snow cap, scalloped edges, and its own string of lights.
   function christmasTree(c){
     const outline='#162643',gold='#ffcc54'
-    oval(c,0,0,41,7,'#5656a780');oval(c,0,-1,33,5,'#4f498abb')
+    oval(c,0,0,41,7,'#b2585a6b');oval(c,0,-1,33,5,'#76335091')
     box(c,-7,-22,15,22,outline);box(c,-5,-22,11,21,'#884245')
     box(c,-4,-12,3,10,'#cb7251')
     for(const [top,w,h] of [[-59,36,49],[-70,30,43],[-81,23,39],[-91,15,32]]){
@@ -4145,8 +4176,8 @@ const Ball=(()=>{
   function twinkle(c,t,phase){
     for(const [x,y,i] of bulbs){
       const bright=phase===null?sin(t*2+i*2.7)>0:sin(phase*TAU+i*.84)>-.36
-      const color=['#ff7676','#fff590','#75fff4','#fff5b0'][i%4]
-      if(bright)bloom(c,x,y,7,color+'b3')
+      const color=['#ff9f3f','#ffda61','#ffb045','#fff6af'][i%4]
+      if(bright)bloom(c,x,y,8,color+'c7')
       oval(c,x,y,bright?1.6:1,bright?1.6:1,bright?'#fffce6':color)
     }
     const light=phase===null?cos(t*2):cos(phase*TAU)
@@ -4432,20 +4463,29 @@ const Ball=(()=>{
     c.restore()
     if(b.held)at(c,x,pin,max(.77,size*1.15),()=>stamp(c,-10,-11,Art.grip,Art.colors))
   }
+  // Reuse the same two highlights for all the fairy lights, varying only
+  // their opacity over time. Reduced motion keeps the entire string steady.
+  const sparks=[2,3].map(r=>sprite(19,19,c=>{
+    bloom(c,9,9,9,'#ffde87cc')
+    glint(c,9,9,r,'#fffdf0')
+  }))
   function draw(c,time,sec,still){
     const w=width,h=height,clock=still?0:time
     c.drawImage(backdrop,0,0)
     paintBuffet(c,clock)
     for(const [x,y,i] of stars)glint(c,x,y,round(1.55+sin(clock*2+i)),'#fffadd')
+    c.save()
     for(const [x,y,i] of lights){
-      if(sin(i*.9+clock*3)>.46)bloom(c,x,y,10,'#ffe6908c')
+      c.globalAlpha=.45+.4*sin(i*1.37+clock*2)
+      c.drawImage(sparks[i%3===1?1:0],x-9,y-9)
     }
+    c.restore()
     at(c,w/2,treeY,treeScale,()=>twinkle(c,clock,still||sec===null?null:measures(sec)))
     positions=[]
     for(let i=0;i<guests.length;i++)pairAt(i,time,sec,still)
     positions.sort((a,b)=>a.held-b.held||a.y-b.y)
     let speech=null
-    for(const b of positions)oval(c,b.x,b.y+1,b.size*b.radius,b.size*2.8,'#50499159')
+    for(const b of positions)oval(c,b.x,b.y+1,b.size*b.radius,b.size*2.8,'#863b6159')
     for(const b of positions){
       paintGuest(c,b)
       if(b.speech)speech={
