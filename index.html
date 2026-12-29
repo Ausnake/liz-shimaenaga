@@ -1850,7 +1850,9 @@ const Cabin=(()=>{
       seat:{x:sofaX+round(sofaW*.48),y:sofaY-14},
       pillow:{x:bedX+round(bedW*.5),y:bedY+51},
       sofaSide:{x:sofaX+sofaW+20,y:sofaY-3},
-      bedSide:{x:bedX+bedW+21,y:bedY+60}
+      bedSide:{x:bedX+bedW+21,y:bedY+60},
+      typing:{x:dineX+floor(dineW/2),y:dineY+7},
+      deskSide:{x:dineX-28,y:dineY+4}
     }
     const center=round((bedX+bedW+range)/2),windowW=round(min(53,w*.109))
     const windows=wide?[[center-windowW-32,windowW],[center+31,min(windowW,range-center-40)]]:[[bedX+5,bedW-10]]
@@ -1992,42 +1994,20 @@ const Cabin=(()=>{
       R(-5,-21,11,1,'#b8724c');R(-8,-10,17,1,'#fffbce');R(-8,-9,17,1,'#dc8d50')
     })
   }
-  function potPlant(x,y,flowers=false){
+  function bouquet(x,y){
     here(x,y,()=>{
       O(1,0,7,2,'#6d35445c')
       soft(-6,-9,13,10,plum,2)
-      soft(-5,-8,11,8,flowers?'#73b7b1':'#edc998')
-      R(3,-7,2,6,flowers?'#558298':'#bc8b76')
-      R(-4,-7,2,5,flowers?'#b5e4d8':cream)
-      R(-7,-10,15,4,plum);R(-6,-9,13,2,flowers?'#ade3cb':cream)
+      soft(-5,-8,11,8,'#73b7b1')
+      R(3,-7,2,6,'#558298')
+      R(-4,-7,2,5,'#b5e4d8')
+      R(-7,-10,15,4,plum);R(-6,-9,13,2,'#ade3cb')
       for(const [dx,dy] of [[-7,-5],[7,-4],[-5,-11],[6,-10],[0,-14],[1,-6]]){
         L(0,-9,dx*.87,-9+dy,green,2)
-        if(flowers){
-          O(dx,-9+dy,2,2,green);O(dx+2,-10+dy,2,1,grass)
-          const col=pick(['#ffb2bf','#ffe7df','#e1b7fc','#ffa5b1'])
-          O(dx,-11+dy,3,1,'#994f7a');O(dx,-11+dy,1,3,'#994f7a')
-          R(dx-2,dy-12,5,3,col);R(dx-1,dy-13,3,5,col);dot(dx,dy-11,brass)
-        }else{
-          O(dx,-9+dy,3,3,green);O(dx,-10+dy,2,2,grass);R(dx-1,dy-12,2,2,leaf)
-          L(dx,dy-9,dx+(dx<0?-3:3),dy-13,green);dot(dx,dy-11,leaf)
-        }
-      }
-    })
-  }
-  function broadleaf(x,y){
-    here(x,y,()=>{
-      O(1,1,13,4,'#78374a59');soft(-10,-14,21,16,bark,3);soft(-9,-13,19,14,'#cc8a67',2)
-      R(-7,-12,13,11,cut);R(-6,-11,3,10,cream)
-      soft(-12,-17,25,6,ink);R(-11,-16,23,4,cut);R(-11,-16,23,1,cream)
-      O(0,-16,10,2,bark)
-      for(let [x,y] of [[-3,-25],[10,-21],[-12,-18],[15,-12],[-15,-9],[3,-13],[-9,-4],[9,-3]]){
-        L(0,-16,x,y-16,green,2)
-        const a=x<0?-1:1
-        for(let i=0;i<10;i++){
-          const j=sin(i/9*PI),u=round(x-a*(9-i)),v=round(y-15-j*4+i*.5)
-          R(u,v,2,3+round(j*6),green);R(u,v+1,2,1+round(j*4),grass)
-          if(i>1&&i<8)R(u,v+1,1,2,leaf)
-        }
+        O(dx,-9+dy,2,2,green);O(dx+2,-10+dy,2,1,grass)
+        const col=pick(['#ffb2bf','#ffe7df','#e1b7fc','#ffa5b1'])
+        O(dx,-11+dy,3,1,'#994f7a');O(dx,-11+dy,1,3,'#994f7a')
+        R(dx-2,dy-12,5,3,col);R(dx-1,dy-13,3,5,col);dot(dx,dy-11,brass)
       }
     })
   }
@@ -2072,7 +2052,6 @@ const Cabin=(()=>{
     }
     books(x+w-17,y-4,2,true)
     timber(x-2,y-38,w+4,5)
-    smallPlant(x+w*.65,y-38)
   }
   function pillow(x,y,w,h,col,hi,lo,slant=0){
     for(let j=0;j<h;j++){
@@ -2209,23 +2188,29 @@ const Cabin=(()=>{
     R(x-4,y-6,6,6,cream);R(x-3,y-5,2,4,white)
     O(x,y-7,5,2,bark);O(x,y-7,4,2,white);O(x,y-7,3,1,'#88412e')
   }
+  // The heart faces the player. The keyboard faces the far chair.
   function laptop(x,y){
     here(x,y,()=>{
-      soft(-10,-2,28,9,plum,2);soft(-9,-1,26,6,'#d6b2d4')
-      R(-6,0,20,4,violet);R(7,4,6,1,'#f9daed')
-      for(let j=0;j<18;j++){
-        let l=floor(j/5)-14
-        R(l,j-14,25,1,ink)
-        if(j===0||j===17)continue
-        R(l+1,j-14,23,1,j===1?'#f3caf0':j===16?'#855d93':'#ab7ab0')
-        R(l+1,j-14,1,1,'#e2acd0')
+      O(1,19,17,4,'#82405463')
+      soft(-14,-4,29,24,ink,2);soft(-13,-3,27,22,'#e4c4e6',1)
+      R(-12,-2,25,7,plum)
+      for(let j=0;j<3;j++)for(let i=0;i<8;i++){
+        R(-11+3*i,-2+j*2,2,1,j===2?'#c5a6cc':'#f5e6fa')
       }
-      stamp(c,-4,-8,['.ww.ww.','wwwwwww','wwwwwww','.wwwww.','..www..','...w...'],{w:white})
+      for(let j=0;j<18;j++){
+        const l=floor(j/6)-14
+        R(l,j+4,27,1,ink)
+        if(j===0||j===17)continue
+        R(l+1,j+4,25,1,j===1?'#f3caf0':j===16?'#855d93':'#ab7ab0')
+        R(l+1,j+4,1,1,'#e2acd0')
+        R(l+24,j+4,1,1,'#89558d')
+      }
+      stamp(c,-3,10,['.ww.ww.','wwwwwww','wwwwwww','.wwwww.','..www..','...w...'],{w:white})
     })
   }
   function coffee({cafeX:x,cafeY:y,cafeW:w}){
     table(x,y,w,25,13)
-    cup(x+10,y+14);laptop(x+round(w*.46),y+15)
+    cup(x+10,y+14)
     pane(x+w-21,y+15,14,8,cream,white,cut,wood);R(x+w-17,y+18,7,1,'#b4867b')
     R(x+w-17,y+20,5,1,'#b4867b')
     smallPlant(x+w-10,y+11)
@@ -2238,7 +2223,7 @@ const Cabin=(()=>{
     }
     R(x-2,y-7,4,2,leaf)
   }
-  function dining({dineX:x,dineY:y,dineW:w,dineH:h}){
+  function dining({dineX:x,dineY:y,dineW:w,dineH:h,anchors}){
     const mid=x+floor(w/2)
     function chair(cx,cy,back){
       here(cx,cy,()=>{
@@ -2273,13 +2258,12 @@ const Cabin=(()=>{
       for(let d of [-7,7])R(mid+d-1,y+i,2,2,'#e99774')
     }
     for(let i=-11;i<12;i+=3)R(mid+i,y+h-2,2,4,cream)
-    potPlant(mid,y+round(.34*h),true)
+    laptop(anchors.typing.x,anchors.typing.y)
     const plate=y+round(h*.67)
     O(mid,plate+2,12,6,'#9a6059');O(mid,plate,12,6,white);O(mid,plate,10,5,'#ebc4ad');O(mid,plate,9,4,white)
     for(let j=1;j<=3;j++){O(mid,plate-j,7,3,'#b65c3a');O(mid,plate-j-1,7,2,'#ed9a50')}
     O(mid,plate-5,4,2,'#d4773f');R(mid-1,plate-7,4,3,'#ffeb84')
-    cup(x+9,plate-5)
-    candle(x+w-8,y+round(.49*h))
+    candle(x+w-8,y+round(.57*h))
     chair(mid,y+h+25,false)
   }
   function candle(x,y){
@@ -2313,7 +2297,7 @@ const Cabin=(()=>{
       const dx=x+round((i+.5)*(w-6)/2)+3
       R(dx-4,y+2,8,3,ink);R(dx-3,y+2,6,1,straw)
     }
-    lamp(x+8,y-9);potPlant(x+w-10,y-9,true)
+    lamp(x+8,y-9);bouquet(x+w-10,y-9)
     if(w>=48){jar(mid-6,y-9,7,'#b592cb');jar(mid+3,y-8,10,rose)}
     shadeUnder(mid-9,y+17,18)
     for(let a of [-8,5])pane(mid+a,y+8,4,13,edge,cut,bark)
@@ -2324,19 +2308,6 @@ const Cabin=(()=>{
     R(x-3,y-h-2,7,4,ink);R(x-2,y-h-1,5,2,cut)
     R(x-2,y-h+2,1,h-4,cream);R(x-1,y-4,4,2,white)
   }
-  function apples(x,y){
-    shadeUnder(x-15,y-3,30)
-    pane(x-15,y-20,31,19,edge,cut,wood)
-    R(x-13,y-18,27,13,bark)
-    for(let j=0;j<2;j++)for(let i=0;i<3;i++){
-      const a=x-8+8*i-j,b=y-18+j*6
-      O(a,b,4,4,ink);O(a,b,4,3,[cherry,'#ee843b','#95ac59'][j?(i+1)%3:i])
-      R(a,b-5,3,2,green);R(a-2,b-2,2,1,'#ffe6a6')
-    }
-    timber(x-15,y-10,31,10)
-    R(x-15,y-8,3,7,wood);R(x+13,y-8,3,7,wood)
-  }
-
 
   function kitchen({w,h,wide,wall,range:x,pot}){
     const steel='#626078',mint='#8baaa3',blue='#415069',gray='#b8c6c0'
@@ -2356,15 +2327,13 @@ const Cabin=(()=>{
     R(x+4,25,20,1,cream);R(x+30,24,2,2,rose)
     const shelfY=max(21,y-31)
     timber(b+3,shelfY,bw-4,5)
-    for(let i=0;i<floor((bw-8)/11);i++)jar(b+9+11*i,shelfY,int(9,13),['#ce6054','#88ae81','#edb254','#a589b2'][i%4])
-    if(bw>53){
-      smallPlant(w-16,shelfY)
-      for(let j=0;j<5;j++){
-        R(w-11,shelfY+j*3,1,4,green);O(w-11+(j%2?2:-2),shelfY+j*3,2,1,grass)
-      }
-    }
-    // Return countertop and porcelain sink.
+    // Narrow phones have no sink return. Keep the kitchen's one pot on the shelf there.
     const sideEnd=round(wide?min(wall+58,h*.56):min(wall+73,h*.42))
+    const bySink=bw>=47&&sideEnd>y+50
+    const jarCount=floor((bw-(bySink?8:19))/11)
+    for(let i=0;i<jarCount;i++)jar(b+9+11*i,shelfY,int(9,13),['#ce6054','#88ae81','#edb254','#a589b2'][i%4])
+    if(!bySink)smallPlant(w-16,shelfY)
+    // Return countertop and porcelain sink.
     if(bw>=47){
       const l=w-36
       pane(l,y+9,28,sideEnd-y+4,edge,honey,wood)
@@ -2376,7 +2345,7 @@ const Cabin=(()=>{
       O(l+14,y+23,2,2,gray);dot(l+14,y+23,ink)
       R(l+18,y+5,4,13,blue);R(l+11,y+5,11,4,blue);R(l+11,y+5,3,8,blue)
       R(l+19,y+6,2,10,gray);R(l+12,y+6,7,2,white);R(l+12,y+6,1,5,gray)
-      if(sideEnd>y+50)smallPlant(l+18,sideEnd-4)
+      if(bySink)smallPlant(l+18,sideEnd-4)
     }
     if(bw>17){
       const a=bw>=47?bw-28:bw
@@ -2434,7 +2403,7 @@ const Cabin=(()=>{
   function lampStand(x,y){
     table(x,y-22,30,13,11)
     R(x+5,y-8,20,8,bark);books(x+6,y,2,true)
-    lamp(x+16,y-15);smallPlant(x+6,y-11)
+    lamp(x+16,y-15)
   }
   function background(sky){
     const g=layout,{w,h,wide,wall,bedX,bedW,bedEnd,range,sofaX,sofaY,sofaW,rugX,rugY,rugW,rugH}=g
@@ -2454,14 +2423,13 @@ const Cabin=(()=>{
         if(bedX>=48){
           const a=bedX-16
           cabinet(11,29,a,wall-14,2)
-          potPlant(23,26);books(bedX-23,26,2,true)
+          books(bedX-23,26,2,true)
           if(wide)picture(bedX+round((bedW-26)/2),15,26,24)
         }
         kitchen(g)
         if(wide){
           dresser(center-26,wall,52)
           bookcase(range-36,wall+11,26)
-          potPlant(bedX+bedW+14,wall+11)
         }else{
           const free=range-bedX-bedW-9
           if(free>=42) dresser(center-22,wall,44)
@@ -2471,27 +2439,16 @@ const Cabin=(()=>{
         bed(g)
         if(wide){
           lampStand(13,bedEnd+7)
-          if(bedX>58)broadleaf(24,wall+46)
         }else if(sofaY-bedEnd>60){
           lampStand(bedX+5,bedEnd+39)
-          if(w>254)broadleaf(bedX+bedW-9,bedEnd+40)
         }
         carpet(rugX,rugY,rugW,rugH)
         sofa(sofaX,sofaY,sofaW)
-        if(wide&&sofaX+sofaW+33<g.anchors.hall.x)potPlant(sofaX+sofaW+12,sofaY-19)
-        if(wide){
-          broadleaf(rugX-10,h-25)
-          apples(27,h-22)
-        }else{
-          broadleaf(w-26,h-31)
-          if(h>=366)apples(w-29,h-80)
-        }
         dining(g);coffee(g)
-        if(wide&&w>=494)apples(w-23,wall+88)
         if(night||dusk){
           R(0,0,w,h,night?'#33245f42':'#ad435722')
           glow(g.pot.x,g.pot.y+5,43,'#ffb145',night?.45:.3)
-          glow(g.dineX+g.dineW-8,g.dineY+g.dineH*.49-11,48,'#ffa749',.42)
+          glow(g.dineX+g.dineW-8,g.dineY+g.dineH*.57-11,48,'#ffa749',.42)
         }
         function lightAt(x,y){
           glow(x,y,night?58:42,'#ffbe4c',night?.54:.3)
@@ -2769,6 +2726,33 @@ const Cabin=(()=>{
     }
     here(0,-29+lift,()=>head(!still&&t%4>2.6?'happy':'look',still?0:round(sin(t*1.8)),blink))
   }
+  function typing(still){
+    // The origin is the keyboard. Sit behind the table, with just the
+    // forepaws crossing its back edge. Pause between little bursts of typing.
+    const phase=cat.elapsed,beat=phase*PI*5.6
+    const reading=phase%3.1>2.22
+    const stroke=still||reading?0:sin(beat)
+    const glance=still?0:round(sin(phase*2.7))
+    const nod=still?0:reading?-1:round(abs(stroke))
+    c.save();c.beginPath();c.rect(-35,-55,70,48);c.clip()
+    here(-10,-10,()=>tail(0,0,still?0:phase*3),-1)
+    tummy(0,-10)
+    c.restore()
+    for(const d of [-1,1]){
+      const press=round(5*max(0,stroke*d))
+      const px=d*(7+glance),py=round(-1-press)
+      limb(d*11,-13,px,py-1)
+      O(px,py,4,3,catEdge);O(px,py,3,2,fur)
+      R(px-2,py,5,2,light);dot(px-1,py+1,shade);dot(px+1,py+1,shade)
+      if(!still&&!reading&&stroke*d<-.7){
+        R(px-1,py+3,2,1,'#bdfaff')
+        L(15*d,-3,17*d,-5,cream);R(16*d,0,3,1,cream)
+      }
+    }
+    here(glance,-25+nod,()=>head(reading?'happy':'look',glance,phase%2.05<.11))
+    glow(0,-8,22,'#a6edff',reading?.17:.26)
+    if(reading&&phase%3.1>2.5)stamp(c,15,-37,Art.littleHeart,Art.colors)
+  }
   function inBed(still){
     const breath=still?0:round(sin(t*2.35))
     O(0,-8,22,23,'#7a425441')
@@ -2872,8 +2856,13 @@ const Cabin=(()=>{
   const cans=[],chores=[]
   const cat={x:0,y:0,dir:1,state:'rest',duration:2,elapsed:0,swing:0,task:null,raised:0}
   const sq=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2
-  const perched=place=>place==='seat'||place==='pillow'
-  const side=place=>place==='seat'?'sofaSide':'bedSide'
+  // Walking and being carried use the same destinations and exit routes.
+  const perches={
+    seat:{side:'sofaSide',seconds:5.4},
+    pillow:{side:'bedSide',seconds:7.2},
+    typing:{side:'deskSide',seconds:8}
+  }
+  const perched=place=>Object.hasOwn(perches,place)
   const danceChance=.20
   let held=null,afterglow=-1,notify=()=>{},reduced=false
   function mapPoint(u,v){
@@ -2894,13 +2883,9 @@ const Cabin=(()=>{
       [dineX-25,w,dineY-10,dineY+dineH+30],
       [w-48,w,wall,wide?wall+68:wall+80]
     ]
-    if(wide){
-      blocks.push([0,54,bedEnd,h],[round(.3*w)-33,round(.3*w)+13,h-46,h-22])
-      if(w>=494)blocks.push([w-53,w,wall+34,wall+93])
-    }else{
-      blocks.push([w-52,w,h-(h>=366?108:58),h])
-      if(sofaY-bedEnd>60)blocks.push([0,bedX+34,bedEnd,bedEnd+42])
-    }
+    // The space in front of the nightstand and the lower corners are open floor.
+    if(wide)blocks.push([0,54,bedEnd,bedEnd+12])
+    else if(sofaY-bedEnd>60)blocks.push([0,bedX+34,bedEnd,bedEnd+42])
     const grid=new Map(),key=(x,y)=>y*w+x
     const root={...anchors.stove,links:[]}
     floorMap=[root];grid.set(key(root.x,root.y),root)
@@ -2957,7 +2942,7 @@ const Cabin=(()=>{
     if(place==='soup')cat.dir=1
     change(place,seconds)
     if(place==='eat')notify('nibble')
-    if(place==='pillow'||place==='seat')notify(place)
+    if(perched(place))notify(place)
   }
   function leap(dest,next,duration,drop=false){
     const a={x:cat.x,y:cat.y-cat.raised}
@@ -2973,14 +2958,14 @@ const Cabin=(()=>{
     change('walk',Infinity)
   }
   function getDown(){
-    leap(nearest(layout.anchors[side(cat.state)]),'rest',.25)
+    leap(nearest(layout.anchors[perches[cat.state].side]),'rest',.25)
   }
   function nextTask(){
     if(perched(cat.state)){getDown();return}
     if(cans.length){walk({action:'eat',duration:1.66});return}
     if(!chores.length){
-      const seat={goal:'sofaSide',action:'seat',duration:4+Math.random()*2}
-      const bed={goal:'bedSide',action:'pillow',duration:6+Math.random()*3}
+      const visit=action=>({goal:perches[action].side,action,duration:perches[action].seconds-1+Math.random()*2})
+      const seat=visit('seat'),bed=visit('pillow')
       const couchFirst=Math.random()<.55
       chores.push(couchFirst?seat:bed,
         {goal:'stove',action:'soup',duration:5.5+Math.random()*2.5},
@@ -2989,6 +2974,7 @@ const Cabin=(()=>{
         {goal:'roam',action:'rest',duration:1.2+Math.random()},
         {goal:'nap',action:'sleep',duration:5.8+Math.random()*3},
         {goal:'hall',action:'rest',duration:1.3})
+      chores.splice(Math.random()<.4?0:2,0,visit('typing'))
     }
     walk(chores.shift())
   }
@@ -3045,7 +3031,9 @@ const Cabin=(()=>{
     if(cans.length===1&&!['dance','jump','drop','land'].includes(cat.state))nextTask()
   }
   function restSpot(p){
-    const {bedX,bedY,bedEnd,bedW,sofaX,sofaY,sofaW}=layout
+    const {bedX,bedY,bedEnd,bedW,sofaX,sofaY,sofaW,anchors}=layout
+    const desk=anchors.typing
+    if(abs(p.x-desk.x)<=22&&p.y>=desk.y-24&&p.y<=desk.y+25)return 'typing'
     if(p.x>=bedX&&p.x<=bedX+bedW&&p.y>=bedY&&p.y<=bedEnd)return 'pillow'
     if(p.x>=sofaX&&p.x<=sofaX+sofaW&&p.y>=sofaY-51&&p.y<=sofaY)return 'seat'
     return null
@@ -3074,7 +3062,7 @@ const Cabin=(()=>{
     if(!held)return
     const spot=restSpot(held.p)
     const landing=spot?layout.anchors[spot]:nearest(held.p)
-    leap(landing,spot||'land',spot?(spot==='seat'?5.4:7.2):.37,true)
+    leap(landing,spot||'land',spot?perches[spot].seconds:.37,true)
     held=null
   }
   function holdStep(dt){
@@ -3150,7 +3138,8 @@ const Cabin=(()=>{
         }
       }else if(state==='drop'||state==='jump')O(x,y,15,3,'#6226414f')
       here(x,y-raised,()=>{
-        if(state==='seat')sit(still)
+        if(state==='typing')typing(still)
+        else if(state==='seat')sit(still)
         else if(state==='pillow')inBed(still)
         else if(state==='sleep')snooze(0,0,elapsed,still)
         else if(state==='dance')bellyDance(still)
@@ -4031,7 +4020,7 @@ catHand.onclick=()=>chooseCatTool(1)
 Cabin.onEvent(event=>{
   const labels={tin:'罐罐放好了！',nibble:'灰貓正在吃罐罐。',dance:'灰貓吃飽了，開始跳肚皮舞！',
     happy:'灰貓心滿意足地吃完了。',seat:'灰貓坐上沙發。',pillow:'灰貓鑽進被窩了。',full:'先讓灰貓吃完這些罐罐吧！',
-    lift:'抱起灰貓了。',land:'放下灰貓了。'}
+    typing:'灰貓正在用筆電打字。',lift:'抱起灰貓了。',land:'放下灰貓了。'}
   if(labels[event])catStatus.textContent=labels[event]
   if(event==='tin'){pip(920,1370,.072,.04);pip(640,440,.083,.027,.055)}
   if(event==='nibble')for(let i=0;i<3;i++)pip(390,185,.077,.036,.25+.55*i)
@@ -4066,7 +4055,7 @@ function visitCabin(enter){
   inside=enter
   document.body.classList.toggle('indoors',inside)
   field.setAttribute('aria-label',inside?'Liz 家。按 1 選貓罐罐，按 2 選 Liz 的手手。用方向鍵移動，按空白鍵餵食、抱起或放下灰貓。按 Esc 回到森林。':fieldLabel)
-  playTip.textContent=inside?'選「貓罐罐」點地板，灰貓就會走來吃。每吃完一罐，有 20% 機會跳肚皮舞！選「Liz 的手手」抱起牠，試試放到沙發或床上。':snowTip
+  playTip.textContent=inside?'選「貓罐罐」點地板，灰貓就會走來吃。每吃完一罐，有 20% 機會跳肚皮舞！選「Liz 的手手」抱起牠，試試放到沙發、床上或餐桌的筆電前。':snowTip
   $('#return').textContent=inside?'回到 Liz 家':'回到森林'
   if(inside){fitCabin();cabinCursor()}
   else{
