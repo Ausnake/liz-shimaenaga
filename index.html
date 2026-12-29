@@ -467,7 +467,7 @@ h2{font-size:1.35rem;letter-spacing:.09em;margin:0}
 #ballControls,#nowPlaying{display:none}
 .atBall #ballControls{display:block}
 .atBall #catBar,.atBall #outside,.atBall #roomTitle,.atBall #envelope,
-.atBall #options,.atBall #clock,.waltzing #danceCue{display:none}
+.atBall #options,.atBall #clock{display:none}
 .atBall #field{cursor:grab}
 #ballTitle{
   position:absolute;top:calc(env(safe-area-inset-top,0px) + var(--gap));left:50%;translate:-50% 0;
@@ -485,30 +485,25 @@ h2{font-size:1.35rem;letter-spacing:.09em;margin:0}
 #christmasTree:hover{background:radial-gradient(ellipse,#fff3a625,transparent 69%)}
 #christmasTree:focus-visible{outline:3px dashed #fff8bb}
 .waltzing #christmasTree{visibility:hidden}
-#danceCue,#nowPlaying{
-  position:absolute;bottom:max(env(safe-area-inset-bottom,0px),3.6dvh);left:50%;translate:-50% 0;
-  white-space:nowrap;gap:.4em;min-height:max(44px,calc(.96 * var(--ui)));
-  padding:0 1.18em var(--s);font-size:clamp(1rem,calc(.327 * var(--ui)),1.44rem);letter-spacing:.04em
-}
-#danceCue canvas{width:1.42em;height:auto}
 #nowPlaying{
-  min-width:min(215px,60vw);align-items:center;justify-content:center;
-  background:#242653e6;color:#fff6d7;clip-path:var(--cut);padding:0 1em 5px;
-  box-shadow:inset 0 3px #9c93cd,inset 0 -4px #4c4a89;
+  position:absolute;top:calc(env(safe-area-inset-top,0px) + var(--gap));left:50%;translate:-50% 0;
+  align-items:center;justify-content:center;gap:.3em;height:var(--ui);
+  white-space:nowrap;color:#fff6d7;
+  font-size:clamp(1rem,min(4.8vw,calc(.49 * var(--ui))),2.3rem);letter-spacing:.04em;
+  -webkit-text-stroke:.17em #332454;paint-order:stroke fill;text-shadow:0 .13em #472957;
+  pointer-events:none
 }
+.waltzing #ballTitle{display:none}
 #nowPlaying span{color:#ffda79}
 .waltzing #nowPlaying{display:flex}
-#songProgress{position:absolute;left:0;bottom:0;width:100%;height:4px;transform-origin:left;background:#ffca65}
+#songProgress{position:absolute;left:0;bottom:0;width:100%;height:3px;transform-origin:left;background:#ffda79;box-shadow:0 1px #7f4a61}
 @media(max-width:540px){
   #backToLiz{font-size:.9rem;padding:0 10px var(--s);gap:.25em}
-  #ballTitle{left:55%}
+  #ballTitle,#nowPlaying{left:55%}
 }
 @media(max-width:379px){
   #ballTitle::before,#ballTitle::after{display:none}
   #backToLiz span{display:none}
-}
-@media(max-height:475px){
-  #danceCue,#nowPlaying{bottom:max(env(safe-area-inset-bottom,0px),5px);min-height:40px}
 }
 
 /* A square pocket map and the original portrait tucked into the letter. */
@@ -547,7 +542,7 @@ h2{font-size:1.35rem;letter-spacing:.09em;margin:0}
 }
 #ballChat{
   position:absolute;pointer-events:none;z-index:1;
-  left:var(--x);top:var(--y);transform:translate(-50%,calc(-100% - 12px));
+  left:var(--x);top:var(--y);transform:translate(-50%,calc(-100% - var(--tail,12px)));
   filter:drop-shadow(0 3px 0 #27203e40);--bubble:#33294b;--p:clamp(2px,.25vw,4px);
   --s:var(--p);--d:calc(var(--s)*2);--inner:#fff9e5;
   font-size:clamp(1rem,min(1.65vw,2.45vh),1.43rem);
@@ -561,22 +556,25 @@ h2{font-size:1.35rem;letter-spacing:.09em;margin:0}
   clip-path:var(--cut);text-wrap:balance
 }
 #ballChat i,#ballChat i::before{
-  position:absolute;display:block;width:18px;height:12px;
+  position:absolute;display:block;width:18px;height:var(--tail,12px);
   left:var(--pin);top:calc(100% - var(--p));transform:translateX(-50%);
   background:var(--bubble);
   clip-path:polygon(0 0,100% 0,100% 33%,80% 33%,80% 66%,60% 66%,60% 100%,40% 100%,40% 66%,20% 66%,20% 33%,0 33%)
 }
-#ballChat i::before{content:'';background:var(--inner);top:calc(-1 * var(--p));left:50%;width:13px;height:10px}
+#ballChat i::before{content:'';background:var(--inner);top:calc(-1 * var(--p));left:50%;width:13px;height:calc(var(--tail,12px) - 2px)}
 @media(max-width:560px){
   #ballChat{font-size:clamp(.91rem,4vw,1rem)}
   #ballChat span{padding:.38em .52em .53em;max-width:min(52vw,13.25em)}
 }
 @media(max-height:460px){
-  #ballChat{font-size:.9rem}
-  #ballChat span{padding:.24em .55em .39em;max-width:40vw}
+  #ballChat{font-size:clamp(.8125rem,2.28vw,.9rem);line-height:1.25}
+  #ballChat span{padding:.2em .5em .32em;max-width:min(70vw,21em)}
 }
 
-#ballChat.below{transform:translate(-50%,12px)}
+@media(max-height:460px) and (min-aspect-ratio:3/2){
+  #ballChat.middle span{max-width:25vw}
+}
+#ballChat.below{transform:translate(-50%,var(--tail,12px))}
 #ballChat.below i{top:auto;bottom:calc(100% - var(--p));transform:translateX(-50%) rotate(180deg)}
 #ballChat[hidden],.waltzing #ballChat{display:none}
 </style>
@@ -600,7 +598,6 @@ h2{font-size:1.35rem;letter-spacing:.09em;margin:0}
       <button type="button" class="album tile" id="backToLiz" aria-label="回 Liz 家"><span aria-hidden="true">❮</span> 回 Liz 家</button>
       <div id="ballTitle">球球舞會</div>
       <button type="button" id="christmasTree" aria-label="點聖誕樹，讓球球跳舞"></button>
-      <button type="button" id="danceCue" class="tile"><canvas data-icon="hand" aria-hidden="true"></canvas><span>點聖誕樹，開始跳舞</span></button>
       <div id="ballChat" hidden><span></span><i aria-hidden="true"></i></div>
       <div id="nowPlaying"><span aria-hidden="true">♫</span> 花之圓舞曲<div id="songProgress"></div></div>
       <div id="ballStatus" class="sr" role="status" aria-live="polite"></div>
@@ -3808,6 +3805,145 @@ const Ball=(()=>{
     box(c,-5,-13,8,1,'#f9b861');box(c,-3,-1,7,1,'#e88346')
     bloom(c,0,-6,13,'#ffdb7677')
   }
+  // Two small gingham tables are part of the cached scenery. Draw each
+  // sprite at native resolution first so the pastry outlines stay crisp.
+  function table(c,sweets){
+    const ink='#37213d'
+    oval(c,0,0,35,4,'#6264b878');oval(c,0,-1,30,3,'#44408480')
+    for(const x of [-27,21]){
+      box(c,x,-13,7,15,ink);box(c,x+1,-7,5,8,'#9e4c3e')
+      box(c,x+1,-6,2,6,'#dd8b51');box(c,x+4,-3,1,3,'#713548')
+    }
+    box(c,-30,-17,61,12,ink)
+    box(c,-32,-15,65,9,ink)
+    box(c,-31,-11,63,4,'#90404a')
+    box(c,-31,-11,63,2,'#ed9652')
+    box(c,-30,-15,61,4,'#ffc473')
+    box(c,-29,-16,59,2,'#fff0bc')
+    const [edge,dark,tint,lit]=sweets?['#254260','#157276','#6cbdac','#c9edcd']:
+      ['#712341','#b22f4d','#f4776d','#ffd0a2']
+    box(c,-27,-17,55,11,edge)
+    for(let i=0;i<13;i++){
+      const x=i*4-26
+      box(c,x,-16,4,9,i%2?tint:lit)
+      box(c,x,-12,4,4,i%2?dark:tint)
+      box(c,x,-7,4,1,'#fff3cc')
+      box(c,x+1,-6,2,1,'#fff3cc')
+    }
+    // Porcelain under the buns and the frosted treats.
+    for(const x of [-13,13]){
+      oval(c,x,-14,14,3,'#63324a');oval(c,x,-14,13,2,'#a6abdb')
+      oval(c,x,-15,13,2,'#fff7d6')
+    }
+    if(sweets){
+      // Three layers of sponge and whipped cream, with a little strawberry.
+      stamp(c,-10,-37,[
+        '........gg..g........',
+        '.......gllggg........',
+        '.......drrlrd........',
+        '......drhrrrrd.......',
+        '......drrhrhrd.......',
+        '.....k.drrrrdkk......',
+        '...kkwwdrrrdwwwkk....',
+        '.kkwwwwcdddwwwwwwkk..',
+        'kwwwwwwwwwwwwwwwwwwk.',
+        'kwccwwwccwwwwccwwwck.',
+        'kcffcccffccccffcccfk.',
+        'kffffffffffffffffffk.',
+        'kwwdddwwddwwddwwddwk.',
+        'kwwrrrwwrrwwrrwwrrwk.',
+        'kwwwwwwwwwwwwwwwwwwk.',
+        'kffffffffffffffffffk.',
+        'kttttttttttttttttttk.',
+        'kcccccccccccccccccck.',
+        'kkkkkkkkkkkkkkkkkkkk.'
+      ],{...Art.colors,k:ink})
+      ring(c,-16,-22,false)
+      ring(c,15,-21,true)
+    }else{
+      loaf(c)
+      stamp(c,-18,-22,['........g...','..gg..glg.g.','...glglgglg.','...ggddggg..','..dddrhdggg.','.drhdrrdg...','.drrdddd....','..dd........'],Art.colors)
+      // A curled cinnamon roll and a bun shaped like one of the guests.
+      oval(c,17,-22,10,9,ink);oval(c,17,-22,9,8,'#b86131')
+      oval(c,17,-23,8,6,'#ffcc6e')
+      stamp(c,10,-28,[
+        '....ccccc.....',
+        '..ccbbbbbcc...',
+        '.cbbfffffbb...',
+        '.bbfffffffbb..',
+        'bbfffbbbbffbb.',
+        'bfffbbffbbfbb.',
+        'bfffbbcffbfbb.',
+        '.bfffbbbbbfb..',
+        '.bbfffffffb...',
+        '...bbbbbbb....'
+      ],{...Art.colors,b:'#a54a2d'})
+      oval(c,2,-20,9,7,ink);oval(c,2,-20,8,6,'#c8763c')
+      oval(c,2,-21,7,5,'#ffdb84');oval(c,0,-24,3,1,'#fff1bc')
+      for(const x of [-2,5])box(c,x,-21,2,2,ink)
+      box(c,1,-20,2,1,'#b53c32')
+      box(c,-4,-19,2,1,'#f68952');box(c,7,-19,2,1,'#f68952')
+    }
+  }
+  function loaf(c){
+    // Scored crust, tipped diagonally out of the plate.
+    stamp(c,-29,-32,[
+      '.................kkkkkk....',
+      '..............kkkggggggkk..',
+      '............kkgggccytgggok.',
+      '..........kkcgggggcyyttggok',
+      '........kkggccgggggcytttgok',
+      '......kkgcgggccgggggytttgok',
+      '.....kgggccgggcggggggttgook',
+      '....kcggggccgggygggggggook.',
+      '...kgccggggcygggggggggoobk.',
+      '..kgggccgggggggggggggoobk..',
+      '..kggggcyggggggggggoobbk...',
+      '.kggggggggggggggggoobkk....',
+      '.kggggggggggggggoobbk......',
+      '.kggggggggggggoobbkk.......',
+      '.koggggggggooobbkk.........',
+      '.kooooooooobbbkk...........',
+      '..kbbbbbbbbkkk.............',
+      '...kkkkkkkk................'
+    ],{k:'#38213a',b:'#8e3f29',o:'#c96029',t:'#ed8a33',g:'#ffaf40',c:'#fff2b0',y:'#ffdb74'})
+  }
+  function ring(c,x,y,pink){
+    const crust='#3a213a'
+    const [icing,glaze,shine]=pink?['#c14169','#ff7b9d','#ffdae0']:['#662843','#984630','#df8f56']
+    oval(c,x,y,11,8,crust);oval(c,x,y,10,7,'#bc5830')
+    oval(c,x,y-1,10,6,'#ffa843')
+    oval(c,x,y-2,10,6,icing);oval(c,x,y-3,9,5,glaze)
+    box(c,x-8,y,2,3,icing);box(c,x+6,y+1,2,2,icing)
+    box(c,x-6,y-6,4,1,shine);box(c,x-8,y-5,2,2,shine)
+    oval(c,x,y-2,5,3,icing);oval(c,x,y-2,4,2,crust)
+    box(c,x-2,y-2,5,2,'#fff4cd')
+    if(pink){
+      for(const [i,j,col] of [[-6,-2,'#91fff2'],[1,-7,'#fff5a4'],[4,-6,'#fff'],[6,-3,'#6af3ef'],[3,1,'#ffdf71'],[-4,1,'#fff8dd']]){
+        box(c,x+i,y+j,2,i===6||i===-6?2:1,col)
+      }
+    }else{
+      for(const i of [-7,5]){
+        line(c,x+i,y-4,x+i+2,y-2,'#ffe5a4')
+        line(c,x+i+2,y-2,x+i,y,'#ffe5a4')
+      }
+      box(c,x-1,y-7,4,1,'#fff4c3');box(c,x,y+1,3,1,'#ffcc72')
+    }
+  }
+  let pastryBounds=[]
+  function buffet(c,w,h){
+    pastryBounds=[]
+    const scale=min(w/257,h/286)
+    const base=round(h*(portrait?.952:.963)),dw=round(74*scale),dh=round(45*scale)
+    for(const sweets of [false,true]){
+      const plate=sprite(74,45,p=>{
+        p.translate(37,39);table(p,sweets)
+      })
+      const x=round(w*(sweets?.709:.291)-dw/2),y=base-round(39*scale)
+      c.drawImage(plate,x,y,dw,dh)
+      pastryBounds.push([(x+4*scale)/w,(base-(sweets?37:32)*scale)/h,(x+dw-4*scale)/w,(base+2*scale)/h])
+    }
+  }
   function garland(c,x,y,u,v,dip,n){
     const wire=p=>round(y+(v-y)*p+4*dip*p*(1-p))
     const palette=['#ffbc42','#ff6782','#58dfdf','#ffb643','#ff9867']
@@ -3889,11 +4025,12 @@ const Ball=(()=>{
         oval(c,a,b,n*.32,n*.08,'#586fc7');fir(c,a,b,n)
       }
       for(let j=0;j<5;j++){
-        const a=X(.04+.043*j),b=h*(1.026+.04*rng()),n=min(w,h)*(.112+rng()*.097)
-        fir(c,a,b,n)
+        const a=X(.034+.025*j),b=h*(1.026+.04*rng()),n=min(w,h)*(.112+rng()*.097)
+        fir(c,a,b,j>2?n*.65:n)
       }
       at(c,X(.128),h*.92,u*1.26,()=>lamp(c))
     }
+    buffet(c,w,h)
     at(c,w*.103,h*.412,u*1.14,()=>snowman(c))
     const anchors=portrait?[.05,.145,.275,.216,.50,.157,.725,.216,.95,.145]:
       [.048,.125,.253,.19,.50,.135,.747,.19,.952,.125]
@@ -3976,39 +4113,94 @@ const Ball=(()=>{
     glint(c,0,-94,round(3+1.7*light),'#ffffd4')
   }
   const note=['...kkkk','...krrk','...kkkk','...k...','.kkk...','krrk...','.kk....']
-  // One exchange at a time, so the whole conversation fits on a small phone.
-  const dialogues=[
-    ['今天去小樽的市集了！','有帶那個栗子派回來嗎？'],
-    ['我在河邊看到兩個月亮。','水裡那個會跟著我游耶！'],
-    ['雪地裡有一串大腳印！','是肥啾穿了我的雪靴。'],
-    ['早市有賣草莓大福喔。','老闆差點把我也裝進盒子！'],
-    ['今天的晚霞像什麼？','像 Liz 烤的蜜地瓜！'],
-    ['我剛在橋下遇到水獺。','牠還抱著那顆小石頭嗎？'],
-    ['我撿到一顆愛心松果。','送給你今晚的舞伴吧！'],
-    ['誰在樹枝上掛了紅圍巾？','我借給小雪人的呀！'],
-    ['灰貓今天煮了南瓜湯。','難怪整座森林都香香的。'],
-    ['你聽過湖面結冰的聲音嗎？','聽過，像很遠很遠的鼓聲。'],
-    ['我在車站看見狐狸等車。','牠又要去札幌看雪燈啦！'],
-    ['你今天怎麼這麼早起？','想搶麵包店第一爐的香氣。'],
-    ['河邊的柳樹冒小芽了！','明天帶我一起去看好嗎？'],
-    ['剛才有顆流星飛過去！','我許願明天也和你跳舞。'],
-    ['今天逛了森林舊書市集。','有找到那本跳舞秘笈嗎？'],
-    ['我在雪地畫了一朵花。','難怪我從天上就看見了！'],
-    ['松鼠找不到藏起來的果仁。','噓，我幫牠插了小旗子。'],
-    ['剛才誰把雪拍到我頭上？','是我啦，想幫你戴頂白帽！']
+  // Draw one remark at a time. Keep the bag between visits to the clearing.
+  const boots='肥啾穿著我的雪靴去划船了！'
+  const remarks=[
+    boots,
+    '妳有聽過湖面結冰的聲音嗎？',
+    '今天去逛了小樽的市集。',
+    '大福店又把我算進一盒六入了。',
+    '我在河邊看見水獺牽著冰塊散步。',
+
+    '隔壁的雪人剛跟我借吹風機。',
+    '小樽運河今晚有兩個月亮耶！',
+    '我想單買甜甜圈中間那個洞。',
+    '我在札幌車站撿到一隻左腳襪。',
+    '灰貓睡著時尾巴還在打字。',
+
+    '今天的雲聞起來像烤地瓜。',
+    '我跟松果比賽憋氣，輸了。',
+    '早上搭錯了往函館的鹿。',
+    '妳覺得魚會仰頭看我們滑冰嗎？',
+    '最甜的莓果留給 Liz 了。',
+
+    '麵包香把我從被窩裡牽出來了。',
+    '我在雪地蓋了一間只有玄關的家。',
+    '剛才那顆流星好像忘了關方向燈。',
+    '我今天終於學會用尾巴簽名了！',
+    '河邊那隻狐狸每週三都來釣手套。',
+
+    '我偷偷幫雪人換了一根烤紅蘿蔔。',
+    '妳聽得出哪一片雪花先落地嗎？',
+    '早市那條鮭魚比我家還長。',
+    '我跟著自己的腳印走了三圈。',
+    '月亮缺的那一角在我盤子裡耶！',
+
+    '我把鬧鐘調慢了兩個春天。',
+    '今天在美瑛的雪坡上滾了好遠！',
+    '那隻松鼠存了整整一罐開心果殼。',
+    '我剛剛被自己的肚子叫醒了。',
+    '聖誕樹頂那顆星星有點怕高。',
+
+    '灰貓把馬鈴薯切成小星星了。',
+    '我在橋下聽見冰塊打嗝。',
+    '我的影子今天請了病假。',
+    '早上有隻烏鴉拿栗子付車錢。',
+    '妳看過雪停以後的第一個腳印嗎？',
+
+    '剛有個小孩對我許了生日願望。',
+    '麵包師傅拿夾子追了我兩條街！',
+    '我寄了一把雪給夏天的自己。',
+    '今天泡溫泉時旁邊漂來一顆橘子。',
+    '才把舞步寫在雪地上就下雪了！',
+
+    '圍巾織太長，另一頭還在小樽。',
+    '妳說雲睡著的時候會不會打呼？',
+    '我今天替一根冰柱撐了半天的傘。',
+    '那台除雪車剛剛對我喊了聲前輩。',
+    '我在回家的路上遇見昨晚的夢。',
+
+    '首班電車上只有我和一棵蔥。',
+    '我替甜甜圈試戴了十二條圍巾。',
+    '風把我的哈欠吹到對岸了。',
+    '剛出爐的鹽麵包燙得我直拍翅膀！',
+    '我許的願望是明晚還能跟妳跳舞。'
   ]
-  let deck=[],exchange,chatPair,chatAge,lastExchange
+  let deck=[],remark,speaker=-1,chatAge=0
   function nextChat(){
     if(!deck.length){
-      deck=dialogues.slice()
+      deck=remarks.slice()
       for(let i=deck.length-1;i>0;i--){
         const j=floor(Math.random()*(i+1))
         ;[deck[i],deck[j]]=[deck[j],deck[i]]
       }
-      if(deck[deck.length-1]===lastExchange)deck.reverse()
+      if(deck[deck.length-1]===remark||deck[deck.length-1]===boots&&speaker>=0){
+        const j=deck.findIndex(s=>s!==remark&&s!==boots)
+        ;[deck[j],deck[deck.length-1]]=[deck[deck.length-1],deck[j]]
+      }
     }
-    lastExchange=exchange=deck.pop()
-    chatPair=(chatPair+1)%guests.length
+    remark=deck.pop()
+    // Move across the clearing between remarks so they don't read as replies.
+    const birds=guests.flat()
+    const candidates=birds.map((_,i)=>i).filter(i=>floor(i/2)!==floor(speaker/2))
+    const giant=birds.findIndex(g=>g.key==='giant')
+    let choices=candidates
+    if(remark===boots){
+      choices=giant>=0?[giant]:candidates.filter(i=>birds[i].key!=='feijiu')
+    }else if(deck[deck.length-1]===boots&&giant>=0){
+      choices=candidates.filter(i=>floor(i/2)!==floor(giant/2))
+    }
+    speaker=choices[floor(Math.random()*choices.length)]
     chatAge=0
   }
   function enter(forms){
@@ -4018,7 +4210,7 @@ const Ball=(()=>{
       return bag.splice(floor(Math.random()*bag.length),1)[0]
     }
     guests=Array.from({length:count},()=>[drawGuest(),drawGuest()])
-    chatPair=floor(Math.random()*count)
+    speaker=-1
     nextChat()
   }
   function fit(w,h){
@@ -4084,7 +4276,7 @@ const Ball=(()=>{
   function step(dt,dancing,still){
     if(!dancing&&!held&&!drops.size){
       chatAge+=dt
-      if(chatAge>=7.8)nextChat()
+      if(chatAge>=4.7)nextChat()
     }
     if(held)follow(dt,still)
     let landed=false
@@ -4099,7 +4291,7 @@ const Ball=(()=>{
     return positions.map(b=>[
       (b.x-b.radius*b.size-2)/width,(b.y-b.high*b.size-4)/height,
       (b.x+b.radius*b.size+2)/width,(b.y+4)/height
-    ])
+    ]).concat(pastryBounds)
   }
   function firstPoint(){
     const b=positions.find(b=>b.tag===0)
@@ -4137,7 +4329,7 @@ const Ball=(()=>{
     const start=still?0:span(t,0,.84,14.57,15.02)
     const x0=count===4&&lower?.303:lower&&count===5?(mid?.219:.252):mid?.19:.245
     const x=width*(center?.5:sign===1?1-x0:x0)
-    const row=center?(count===3?.771:.816):lower?(count===5?.689:width>height*1.65?.704:.758):count===3?.567:narrow?.531:.507
+    const row=center?(count===3?.771:width>height*1.5?.799:.816):lower?(count===5?.689:width>height*1.5?.69:.735):count===3?.567:narrow?.531:.507
     const y=height*row
     const large=pair.some(g=>g.key==='giant')
     const size=min(width/(center?266:mid?(lower?284:329):321),height/304)*(large?.84:1)*
@@ -4147,11 +4339,10 @@ const Ball=(()=>{
     const phase=measures(t),sway=sin(phase*PI),up=1-cos(phase*TAU)
     const wheel=(ease(t,1.61+n*.07,4.39)+ease(t,8.99,11.72+n*.05))*TAU
     const spin=still?0:wheel*(n%2?-1:1)
-    const active=chatAge<3.75?0:1
-    const talking=!dancing&&chatPair===n&&chatAge<7.52&&!held&&!drops.size
+    const talking=!dancing&&chatAge<4.1&&!held&&!drops.size
     for(let k=0;k<2;k++){
       const g=pair[k],s=k?1:-1,tag=n*2+k
-      const talk=talking&&k===active&&!drops.has(tag)
+      const talk=talking&&speaker===tag
       const dx=size*s*(distance+start*(1+sway*2))*cos(spin)
       const dy=size*s*(14*sin(spin)-2)
       const bob=still?0:dancing?up*(2.1+.85*s*sway)+max(0,5*cos(phase*TAU))*span(t,5.3,6.2,8.1,9):
@@ -4162,8 +4353,8 @@ const Ball=(()=>{
       const squash=still?0:dancing?round(.7*cos(phase*TAU)):talk?round(sin(time*10)):round(.62*sin(time*2+tag))
       const a=round(x+dx+sway*size*4*start),b=round(y+dy)
       const high=g.key==='giant'?49:g.key==='feijiu'?44:33+g.crest
-      const bird={tag,form:g.key,dir:dx>0?1:-1,size,radius:radii[k],x:a,y:b,foot:b-round(bob*size),
-        high,tilt:0,stretch:1,held:false,speech:talk?exchange[k]:null,
+      const bird={tag,center,form:g.key,dir:dx>0?1:-1,size,radius:radii[k],x:a,y:b,foot:b-round(bob*size),
+        high,tilt:0,stretch:1,held:false,speech:talk?remark:null,
         pic:frame(g.key,wing,back,mood,squash,blink)}
       displace(bird,still)
       if(bird.held||drops.has(tag))bird.pic=frame(g.key,0,false,bird.held?'content':'joy',0,false)
@@ -4197,7 +4388,7 @@ const Ball=(()=>{
       paintGuest(c,b)
       if(b.speech)speech={
         text:b.speech,x:b.x/w,y:(b.y-b.high*b.size-5)/h,base:(b.y+4)/h,
-        side:b.y>h*.63&&abs(b.x-w/2)>w*.12
+        center:b.center
       }
       if(sec!==null&&!still&&!b.held){
         const f=(measures(sec)*.42+b.tag*.483)%1
@@ -5174,7 +5365,7 @@ envelope.onclick=readLetter
 $('#closeLetter').onclick=()=>invitation.close()
 // Only the volume setting is shared. The recording drives the dance.
 // The clearing stays dark, independent of the time outside.
-const song=$('#waltz'),tree=$('#christmasTree'),cue=$('#danceCue')
+const song=$('#waltz'),tree=$('#christmasTree')
 const ballStatus=$('#ballStatus'),progress=$('#songProgress'),chat=$('#ballChat')
 const duration=15.02333
 let ballTime=0,dance=null,cabinLabel,lastSpeech=null
@@ -5192,19 +5383,21 @@ function say(line){
   lastSpeech=line.text
   chat.hidden=false
   chat.firstElementChild.textContent=line.text
+  chat.classList.toggle('middle',line.center)
   // Choose a place once per line. Leave the speaker's partner and nearby
   // dancers visible, even on a phone held sideways or at a large text size.
   const {width,height}=chat.getBoundingClientRect()
   const half=width/2,pin=line.x*rawW,edge=half+8,reach=half-13
-  const players=Ball.bounds().map(r=>[r[0]*rawW,r[1]*rawH,r[2]*rawW,r[3]*rawH])
-  const avoid=[...players,[rawW*.31,rawH*.847,rawW*.69,rawH]]
+  const tail=rawH<=460?8:12
+  const avoid=Ball.bounds().map(r=>[r[0]*rawW,r[1]*rawH,r[2]*rawW,r[3]*rawH])
   const treeBox=tree.getBoundingClientRect()
   let best=Infinity,x=0,top=0,below=false
   for(const down of [false,true]){
     const y=down?line.base*rawH:line.y*rawH
-    const y0=down?y+12:y-12-height,y1=y0+height
+    const y0=down?y+tail:y-tail-height,y1=y0+height
     if(y0<0||y1>rawH-4)continue
-    for(const delta of [0,-reach*.5,reach*.5,-reach,reach]){
+    const centered=clamp(rawW/2-pin,-reach,reach)
+    for(const delta of [0,centered,-reach*.5,reach*.5,-reach,reach]){
       const u=clamp(pin+delta,edge,rawW-edge)
       const overlap=([l,t,r,b])=>max(0,min(u+half,r)-max(u-half,l))*max(0,min(y1,b)-max(y0,t))
       const score=avoid.reduce((sum,r)=>sum+overlap(r),0)*40+
@@ -5214,6 +5407,7 @@ function say(line){
     }
   }
   chat.classList.toggle('below',below)
+  chat.style.setProperty('--tail',tail+'px')
   chat.style.setProperty('--x',x+'px')
   chat.style.setProperty('--y',top+'px')
   chat.style.setProperty('--pin',clamp(half+pin-x,13,width-13)+'px')
@@ -5235,9 +5429,8 @@ $('#toBall').onclick=()=>{
   atBall=true;ballTime=0
   document.body.classList.add('atBall')
   cabinLabel=field.getAttribute('aria-label')
-  field.setAttribute('aria-label','森林深處的午夜舞會。點聖誕樹或按 Enter 開舞。直接按住球球可以抱起牠。也可以用方向鍵移動手手，按空白鍵抓放球球，按 Esc 回 Liz 家。')
+  field.setAttribute('aria-label','森林深處的午夜舞會，兩旁的點心桌上有麵包、甜甜圈和草莓蛋糕。點聖誕樹或按 Enter 開舞。直接按住球球可以抱起牠。也可以用方向鍵移動手手，按空白鍵抓放球球，按 Esc 回 Liz 家。')
   field.style.cursor=grabCursor||'grab'
-  cue.lastElementChild.textContent='點聖誕樹，開始跳舞'
   ballStatus.textContent='球球們正在聖誕樹旁聊天。'
   Ball.enter(forms);fitBall();updateTime(true);draw()
   field.focus({preventScroll:true})
@@ -5276,7 +5469,6 @@ function finishDance(){
   if(!dance)return
   dance=null;song.pause();song.currentTime=0
   document.body.classList.remove('waltzing')
-  cue.lastElementChild.textContent='點聖誕樹，再跳一支舞'
   ballStatus.textContent='舞曲結束，球球們又聊起天來了。'
 }
 function tickBall(elapsed){
@@ -5288,7 +5480,7 @@ function tickBall(elapsed){
   if(dance.seconds>=duration||song.ended){finishDance();return}
   progress.style.transform='scaleX('+dance.seconds/duration+')'
 }
-tree.onclick=cue.onclick=beginDance
+tree.onclick=beginDance
 song.onended=()=>{if(song.ended)finishDance()}
 song.onerror=()=>{if(dance)dance.silent=true}
 document.addEventListener('visibilitychange',()=>{
